@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZF-CORE V27.0 JS ENGINE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style> 
+        body { font-family: 'Inter', sans-serif; background-color: #0B0E14; } 
+        .mono { font-family: 'JetBrains Mono', monospace; } 
+    </style>
+</head>
+<body class="text-gray-300 min-h-screen flex flex-col">
+
+    <header class="border-b border-gray-800 bg-[#0F131C] px-4 py-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+        <div>
+            <h1 class="text-white text-base sm:text-lg font-bold tracking-wider">ZF-CORE V27.0 // CLIENT-SIDE JS ENGINE</h1>
+            <p class="text-[10px] sm:text-xs text-gray-500">Zero-Server Architecture + Realtime API + Gemini AI</p>
+        </div>
+        <div class="text-left sm:text-right text-[10px] mono text-cyan-400">BUILD: CLIENT_JS_V27</div>
+    </header>
+
+    <div class="flex flex-1 flex-col md:flex-row">
+        <aside class="w-full md:w-80 bg-[#0F131C] border-b md:border-b-0 md:border-r border-gray-800 p-4 sm:p-6 flex flex-col gap-4">
+            <div>
+                <h3 class="text-xs font-bold uppercase tracking-widest text-cyan-500 mb-2">PANEL KENDALI EKSEKUSI</h3>
+                <div class="flex flex-col gap-3 border-b border-gray-800 pb-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Kategori Aset</label>
+                        <select id="kategori" class="w-full bg-[#151A26] border border-gray-700 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            <option value="saham">Saham IDX (Yahoo API)</option>
+                            <option value="crypto">Crypto (Binance API)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Ticker / Token</label>
+                        <input type="text" id="ticker" value="BBRI" class="w-full bg-[#151A26] border border-gray-700 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Gemini API Key (Opsional)</label>
+                        <input type="password" id="geminiKey" placeholder="AI Key..." class="w-full bg-[#151A26] border border-gray-700 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <button onclick="analyzeSingleNode()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm py-3 rounded transition-colors active:scale-95">
+                        RUN SINGLE NODE
+                    </button>
+                </div>
+
+                <div class="mt-3 flex flex-col gap-2">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-emerald-500 mb-1">CATEGORIZED SCREENER</h3>
+                    <button onclick="runScreener('saham')" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-3 rounded tracking-wider transition-colors active:scale-95 shadow-lg">
+                        SCREENER SAHAM IDX
+                    </button>
+                    <button onclick="runScreener('crypto')" class="w-full bg-amber-700 hover:bg-amber-600 text-white font-bold text-xs py-3 rounded tracking-wider transition-colors active:scale-95 shadow-lg">
+                        SCREENER CRYPTO
+                    </button>
+                </div>
+            </div>
+
+            <div id="loading" class="hidden text-xs text-center text-cyan-400 animate-pulse mono py-2">
+                EVALUASI TELEMETRI DALAM PROSES...
+            </div>
+        </aside>
+
+        <main id="dashboard" class="flex-1 p-4 sm:p-6 flex flex-col gap-6 overflow-y-auto">
+            <div class="text-gray-500 text-xs sm:text-sm italic">Gunakan panel di atas untuk memicu analisis kuantitatif terstruktur.</div>
+        </main>
+    </div>
+
+    <script>
+        const DEFAULT_IDX_POOL = ["BBCA", "BBRI", "BMRI", "BBNI", "TLKM", "ASII", "UNVR", "ICBP", "INDF", "HMSP", "GGRM", "PTBA", "ADRO", "ANTM", "GOTO", "AMMN"];
+        const DEFAULT_CRYPTO_POOL = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT"];
+
+        // Data Fetchers
+        async function fetchYahooOHLCV(symbol) {
+            const ticker = symbol.endsWith('.JK') || symbol.startsWith('^') ? symbol : `${symbol}.JK`;
+            const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2y`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                const result = data.chart.result[0];
+                const timestamps = result.timestamp;
+                const quote = result.indicators.quote[0];
+                
+                let df = [];
+                for (let i = 0; i < timestamps.length; i++) {
+                    if (quote.close[i] !== null && quote.volume[i] > 0) {
+                        df.push({
+                            open: quote.open[i],
+                            high: quote.high[i],
+                            low: quote.low[i],
+                            close: quote.close[i],
+                            volume: quote.volume[i]
+                        });
+                    }
+                }
+                return df;
+            } catch (e) { return null; }
+        }
+
+        async function fetchBinanceOHLCV(symbol) {
+            const cleanSym = symbol.replace('/', '').replace('-', '').toUpperCase();
+            const url = `https://api.binance.com/api/v3/klines?symbol=${cleanSym}&interval=1d&limit=300`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                return data.map(d => ({
+                    open: parseFloat(d[1]),
+                    high: parseFloat(d[2]),
+                    low: parseFloat(d[3]),
+                    close: parseFloat(d[4]),
+                    volume: parseFloat(d[5])
+                }));
+            } catch (e) { return null; }
+        }
+
+        // Quant Math Engine
+        function calculateRSI(closes, period = 14) {
+            let gains = 0, losses = 0;
+            for (let i = 1; i <= period; i++) {
+                let diff = closes[i] - closes[i - 1];
+                if (diff >= 0) gains += diff; else losses -= diff;
+            }
+            let avgGain = gains / period;
+            let avgLoss = losses / period;
+            let rsi = [100 - (100 / (1 + (avgGain / (avgLoss || 1e-9))))];
+
+            for (let i = period + 1; i < closes.length; i++) {
+                let diff = closes[i] - closes[i - 1];
+                avgGain = (avgGain * 13 + (diff > 0 ? diff : 0)) / 14;
+                avgLoss = (avgLoss * 13 + (diff < 0 ? -diff : 0)) / 14;
+                rsi.push(100 - (100 / (1 + (avgGain / (avgLoss || 1e-9)))));
+            }
+            return rsi;
+        }
+
+        function calculateATR(df, period = 14) {
+            let trs = [];
+            for (let i = 1; i < df.length; i++) {
+                let tr = Math.max(
+                    df[i].high - df[i].low,
+                    Math.abs(df[i].high - df[i - 1].close),
+                    Math.abs(df[i].low - df[i - 1].close)
+                );
+                trs.push(tr);
+            }
+            return trs.slice(-period).reduce((a, b) => a + b, 0) / period;
+        }
+
+        function extractTelemetry(df, benchDf, isCrypto) {
+            const closes = df.map(d => d.close);
+            const highs = df.map(d => d.high);
+            const lows = df.map(d => d.low);
+            const volumes = df.map(d => d.volume);
+
+            const price = closes[closes.length - 1];
+            const atr14 = calculateATR(df, 14);
+            const rsiSeries = calculateRSI(closes, 14);
+            const currentRSI = rsiSeries[rsiSeries.length - 1];
+
+            // RSI Percentile
+            const rsi252 = rsiSeries.slice(-252);
+            const rank = rsi252.filter(v => v < currentRSI).length / rsi252.length;
+
+            // Relative Strength vs Benchmark
+            const benchClose = benchDf ? benchDf.map(d => d.close) : closes;
+            const benchRet20 = (benchClose[benchClose.length - 1] - benchClose[benchClose.length - 20]) / benchClose[benchClose.length - 20];
+            const assetRet20 = (price - closes[closes.length - 20]) / closes[closes.length - 20];
+            const relativeStrength20 = ((1 + assetRet20) / (1 + benchRet20 + 1e-9)) - 1;
+
+            // CMF 20D
+            let mfSum = 0, volSum = 0;
+            for (let i = df.length - 20; i < df.length; i++) {
+                let mfMult = ((df[i].close - df[i].low) - (df[i].high - df[i].close)) / ((df[i].high - df[i].low) || 1e-9);
+                mfSum += mfMult * df[i].volume;
+                volSum += df[i].volume;
+            }
+            const cmf20 = mfSum / (volSum || 1e-9);
+
+            // Support & Resistance
+            const low20 = Math.min(...lows.slice(-20));
+            const high20 = Math.max(...highs.slice(-20));
+            const support = low20 >= price ? Math.max(1, price - 1.5 * atr14) : low20;
+            const resistance = high20 <= price ? price + 1.5 * atr14 : high20;
+            
+            const stopLoss = support - 1.5 * atr14;
+            const riskPerShare = Math.max(1, price - stopLoss);
+            const rrr = Math.min(5.0, (resistance - price) / riskPerShare);
+
+            // Market Phase
+            let fase = "Konsolidasi / Sideways Manifold";
+            if (relativeStrength20 > 0.04 && rank > 0.5) fase = "Siap Pump / Momentum Breakout";
+            else if (cmf20 > 0.08 && rank < 0.6) fase = "Sedang Akumulasi / Liquidity Inflow";
+            else if (price > (closes.reduce((a,b)=>a+b,0)/closes.length)) fase = "Uptrend Strong / Macro Expansion";
+
+            const currency = isCrypto ? "$" : "Rp ";
+            return {
+                price, atr14, rank, relativeStrength20, cmf20, support, resistance, stopLoss, rrr, riskPerShare, fase,
+                telemetriRingkas: `RSI: ${(rank * 100).toFixed(0)}% | RS: ${(relativeStrength20 * 100).toFixed(1)}% | CMF: ${cmf20.toFixed(2)}`,
+                manajemenRisiko: `SL: ${currency}${stopLoss.toLocaleString()} | Risk: ${currency}${riskPerShare.toLocaleString()} (RRR 1:${rrr.toFixed(1)})`
+            };
+        }
+
+        async function processAsset(ticker, benchDf, isCrypto) {
+            const df = isCrypto ? await fetchBinanceOHLCV(ticker) : await fetchYahooOHLCV(ticker);
+            if (!df || df.length < 30) return null;
+
+            const tf = extractTelemetry(df, benchDf, isCrypto);
+            const prob = Math.min(99, Math.max(10, Math.round((tf.rank * 30) + (tf.relativeStrength20 > 0 ? 30 : 10) + (tf.cmf20 > 0 ? 20 : 5) + (tf.rrr * 5))));
+            
+            let rec = "HOLD / MONITOR";
+            if (prob >= 60 && tf.rrr >= 1.2) rec = "ACCUMULATE (HIGH PROBABILITY)";
+            else if (prob < 40) rec = "AVOID / LOW PROBABILITY";
+
+            let category = "1. Undervalued Small/Mid-Cap (Hidden Gems)";
+            if (isCrypto) category = "Kripto / Digital Assets";
+            else if (["BBCA", "BBRI", "BMRI", "BBNI", "TLKM", "ASII"].some(t => ticker.includes(t))) category = "3. Core Growth & Blue Chips (Jangkar)";
+
+            return { ticker: ticker.replace('.JK', ''), price: tf.price, tf, prob, rec, category, isCrypto };
+        }
+
+        // Actions
+        async function analyzeSingleNode() {
+            document.getElementById('loading').classList.remove('hidden');
+            const kategori = document.getElementById('kategori').value;
+            const ticker = document.getElementById('ticker').value.toUpperCase().trim();
+            const isCrypto = kategori === 'crypto';
+
+            const benchDf = isCrypto ? await fetchBinanceOHLCV('BTCUSDT') : await fetchYahooOHLCV('^JKSE');
+            const data = await processAsset(ticker, benchDf, isCrypto);
+            document.getElementById('loading').classList.add('hidden');
+
+            if (!data) {
+                document.getElementById('dashboard').innerHTML = `<div class="text-red-500 font-mono text-xs">[ERR] Gagal mengambil data ticker ${ticker}.</div>`;
+                return;
+            }
+
+            document.getElementById('dashboard').innerHTML = `
+                <div class="bg-[#0F131C] p-4 sm:p-6 rounded-lg border-2 border-cyan-500/50 shadow-2xl flex flex-col md:flex-row justify-between gap-4">
+                    <div>
+                        <div class="text-xs text-cyan-400 font-mono font-bold">PREDIKSI SINYAL // EXECUTION VECTOR</div>
+                        <div class="text-2xl sm:text-3xl font-black text-white mt-1">${data.rec}</div>
+                        <div class="flex flex-wrap gap-2 mt-3 font-mono text-xs">
+                            <span class="bg-cyan-950 text-cyan-300 border border-cyan-700 px-2 py-1 rounded font-bold">Fase: ${data.tf.fase}</span>
+                            <span class="bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-1 rounded font-bold">Prob: ${data.prob}%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-[#0F131C] p-4 sm:p-5 rounded-lg border border-gray-800 font-mono text-xs">
+                    <div class="text-xs font-bold text-cyan-400 mb-2">TELEMETRI & ZONA HARGA</div>
+                    <div>Support / Entry: ${data.tf.support.toLocaleString()}</div>
+                    <div>Target Exit: ${data.tf.resistance.toLocaleString()}</div>
+                    <div>Stop Loss ATR: ${data.tf.stopLoss.toLocaleString()}</div>
+                </div>
+            `;
+        }
+
+        async function runScreener(type) {
+            document.getElementById('loading').classList.remove('hidden');
+            const isCrypto = type === 'crypto';
+            const pool = isCrypto ? DEFAULT_CRYPTO_POOL : DEFAULT_IDX_POOL;
+            const benchDf = isCrypto ? await fetchBinanceOHLCV('BTCUSDT') : await fetchYahooOHLCV('^JKSE');
+
+            let results = [];
+            for (let t of pool) {
+                let res = await processAsset(t, benchDf, isCrypto);
+                if (res) results.push(res);
+            }
+
+            document.getElementById('loading').classList.add('hidden');
+            
+            let rows = results.map(item => `
+                <tr class="hover:bg-[#121722] border-b border-gray-800">
+                    <td class="p-3 font-bold text-white">${item.ticker}</td>
+                    <td class="p-3">${item.isCrypto ? '$' : 'Rp '}${item.price.toLocaleString()}</td>
+                    <td class="p-3 text-gray-300">${item.tf.telemetriRingkas}</td>
+                    <td class="p-3 text-cyan-300 font-bold">${item.tf.fase}</td>
+                    <td class="p-3 text-red-300">${item.tf.manajemenRisiko}</td>
+                    <td class="p-3"><span class="px-2 py-1 rounded text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-800">${item.rec}</span></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('dashboard').innerHTML = `
+                <div class="bg-[#0F131C] border border-gray-800 rounded overflow-x-auto shadow-md">
+                    <table class="w-full text-left border-collapse text-xs min-w-[700px] font-mono">
+                        <thead>
+                            <tr class="bg-[#151A26] text-gray-500 uppercase text-[10px]">
+                                <th class="p-3">Asset Token</th>
+                                <th class="p-3">Harga Live</th>
+                                <th class="p-3">Sinyal Telemetri Utama</th>
+                                <th class="p-3">Fase Market</th>
+                                <th class="p-3">Manajemen Risiko</th>
+                                <th class="p-3">Rekomendasi</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
