@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZF-CORE V27.0 // NO-HARDCODE QUANT ENGINE</title>
+    <title>ZF-CORE V27.0 // MATERIAL YOU QUANT ENGINE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -11,126 +11,135 @@
             theme: {
                 extend: {
                     colors: {
-                        darkbg: '#080C14',
-                        cardbg: '#0F172A',
-                        cardborder: '#1E293B'
+                        mdSurface: '#121318',
+                        mdSurfaceContainer: '#1B1B21',
+                        mdSurfaceHigh: '#26262C',
+                        mdPrimary: '#A0C7FF',
+                        mdOnPrimary: '#00315B',
+                        mdSecondary: '#7DD3FC',
+                        mdTertiary: '#C084FC',
+                        mdSuccess: '#6EE7B7',
+                        mdDanger: '#FCA5A5',
+                        mdWarning: '#FDE047',
+                        mdOutline: '#44474E'
                     },
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace']
                     }
                 }
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #080C14; color: #F8FAFC; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #121318; color: #E2E2E9; -webkit-tap-highlight-color: transparent; }
         .mono { font-family: 'JetBrains Mono', monospace; }
-        .glass-card { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-        .glow-cyan { box-shadow: 0 0 20px -5px rgba(6, 182, 212, 0.3); }
-        .glow-emerald { box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.3); }
-        .glow-red { box-shadow: 0 0 20px -5px rgba(239, 68, 68, 0.3); }
+        .m3-card { background: #1B1B21; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .m3-card-interactive { background: #1B1B21; border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.2s cubic-bezier(0,0,0.2,1); }
+        .m3-card-interactive:active { transform: scale(0.98); background: #26262C; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-10 selection:bg-cyan-500 selection:text-black">
+<body class="min-h-screen flex flex-col pb-12 selection:bg-mdPrimary selection:text-mdOnPrimary">
 
-    <!-- HEADER -->
-    <header class="sticky top-0 z-50 glass-card border-b border-slate-800/80 px-4 py-3 flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-            <div class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></div>
+    <!-- MATERIAL 3 TOP APP BAR -->
+    <header class="sticky top-0 z-50 bg-[#121318]/90 backdrop-blur-md border-b border-mdOutline/20 px-4 py-3.5 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-mdPrimary/10 border border-mdPrimary/30 flex items-center justify-center text-mdPrimary font-bold text-xs font-mono">
+                ZF
+            </div>
             <div>
-                <h1 class="text-sm font-black tracking-wider text-white font-mono flex items-center gap-1.5">
-                    ZF-CORE <span class="bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-[9px] px-1.5 py-0.5 rounded font-bold">V27.0</span>
+                <h1 class="text-sm font-extrabold tracking-tight text-white flex items-center gap-2">
+                    ZF-CORE <span class="bg-mdPrimary text-mdOnPrimary text-[10px] px-2 py-0.5 rounded-full font-bold font-mono">M3 v27</span>
                 </h1>
-                <p class="text-[10px] text-slate-400">Pure Dynamic Pipeline (No Hardcoded Fallbacks)</p>
+                <p class="text-[11px] text-slate-400 font-medium">Quant & Telemetry Engine</p>
             </div>
         </div>
-        <button onclick="toggleSettingsModal()" class="p-2 rounded-xl bg-slate-800/60 border border-slate-700 text-slate-300 hover:text-white active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <button onclick="toggleSettingsModal()" class="w-10 h-10 rounded-2xl bg-mdSurfaceHigh border border-mdOutline/30 flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
     </header>
 
     <!-- MAIN CONTAINER -->
-    <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+    <main class="flex-1 max-w-3xl w-full mx-auto p-4 flex flex-col gap-5">
 
-        <!-- EXECUTION CONTROL CARD -->
-        <div class="glass-card rounded-2xl p-4 border border-slate-800 shadow-xl flex flex-col gap-3">
+        <!-- EXECUTION CONTROL CARD (M3 CONTAINER) -->
+        <div class="m3-card rounded-3xl p-5 flex flex-col gap-4 shadow-lg">
             <div class="flex justify-between items-center">
-                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 font-mono">Control Panel</span>
-                <span class="text-[10px] mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Strict Realtime</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-mdPrimary font-mono">Control Center</span>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-mdSurfaceHigh text-slate-300">Strict Realtime</span>
             </div>
 
-            <!-- Asset Type Selector -->
-            <div class="grid grid-cols-2 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-                <button id="btnCatSaham" onclick="setAssetCategory('saham')" class="py-2 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-md">
+            <!-- Material 3 Segmented Button -->
+            <div class="grid grid-cols-2 p-1.5 bg-mdSurfaceHigh rounded-2xl border border-mdOutline/20 gap-1">
+                <button id="btnCatSaham" onclick="setAssetCategory('saham')" class="py-2.5 rounded-xl text-xs font-bold transition-all bg-mdPrimary text-mdOnPrimary shadow-md">
                     Saham IDX
                 </button>
-                <button id="btnCatCrypto" onclick="setAssetCategory('crypto')" class="py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                <button id="btnCatCrypto" onclick="setAssetCategory('crypto')" class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
                     Crypto (Binance)
                 </button>
             </div>
 
-            <!-- Manual Input Target Node -->
-            <div class="flex gap-2">
+            <!-- Input Box & Analyze Button -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
-                    <input type="text" id="targetTicker" value="BBRI" placeholder="Kode Ticker (cth: BBRI, GOTO, BTCUSDT)..." class="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white uppercase focus:outline-none focus:border-cyan-500 font-mono tracking-wider transition">
+                    <input type="text" id="targetTicker" value="BBRI" placeholder="Ticker (cth: BBRI, GOTO, BTCUSDT)..." class="w-full bg-mdSurfaceHigh border border-mdOutline/30 rounded-2xl px-4 py-3 text-sm font-extrabold text-white uppercase focus:outline-none focus:border-mdPrimary font-mono tracking-wider transition">
                 </div>
-                <button onclick="runSingleNodeAnalysis()" class="bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition shadow-lg glow-cyan">
+                <button onclick="runSingleNodeAnalysis()" class="bg-mdPrimary hover:bg-blue-300 active:scale-95 text-mdOnPrimary font-extrabold px-6 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 transition shadow-md">
                     <span>ANALYZE</span>
                 </button>
             </div>
 
-            <!-- Screener Triggers -->
-            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/60">
-                <button onclick="runScreenerPipeline('saham')" class="bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-emerald-400 border border-emerald-500/30 rounded-xl py-2.5 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
+            <!-- Screener Actions -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-mdOutline/20">
+                <button onclick="runScreenerPipeline('saham')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdSuccess border border-mdSuccess/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
                     Screener IDX
                 </button>
-                <button onclick="runScreenerPipeline('crypto')" class="bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-amber-400 border border-amber-500/30 rounded-xl py-2.5 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <button onclick="runScreenerPipeline('crypto')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdWarning border border-mdWarning/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     Screener Crypto
                 </button>
             </div>
         </div>
 
-        <!-- PROGRESS BAR -->
-        <div id="loadingBox" class="hidden glass-card rounded-2xl p-4 border border-cyan-500/30 animate-pulse flex flex-col gap-2">
-            <div class="flex justify-between text-xs font-mono">
-                <span id="loadingMsg" class="text-cyan-400 font-bold">Menghubungi API Bursa...</span>
+        <!-- PROGRESS INDICATOR -->
+        <div id="loadingBox" class="hidden m3-card rounded-3xl p-5 border border-mdPrimary/30 animate-pulse flex flex-col gap-3">
+            <div class="flex justify-between text-xs font-bold font-mono">
+                <span id="loadingMsg" class="text-mdPrimary">Memanggil API Bursa...</span>
                 <span id="loadingPercent" class="text-white">0%</span>
             </div>
-            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                <div id="progressBar" class="bg-cyan-400 h-full w-0 transition-all duration-200"></div>
+            <div class="w-full bg-mdSurfaceHigh h-2.5 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-mdPrimary h-full w-0 transition-all duration-200"></div>
             </div>
         </div>
 
-        <!-- DISPLAY AREA -->
+        <!-- DISPLAY DASHBOARD -->
         <div id="dashboardView" class="flex flex-col gap-4">
-            <div class="text-center text-slate-500 text-xs italic py-10 font-mono">
-                Silakan masukkan ticker pilihan atau tekan tombol Screener.
+            <div class="text-center text-slate-500 text-xs italic py-12 font-medium">
+                Pilih kategori bursa lalu tekan tombol Screener atau ketik Ticker pilihan Anda.
             </div>
         </div>
 
     </main>
 
     <!-- SETTINGS MODAL -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-card bg-slate-900 rounded-2xl p-5 border border-slate-700 max-w-sm w-full flex flex-col gap-4 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+    <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="m3-card bg-mdSurfaceContainer rounded-3xl p-6 border border-mdOutline/30 max-w-sm w-full flex flex-col gap-5 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3">
                 <h3 class="text-sm font-bold text-white font-mono">CONFIG & SECURITY</h3>
-                <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-white">✕</button>
+                <button onclick="toggleSettingsModal()" class="w-8 h-8 rounded-full bg-mdSurfaceHigh flex items-center justify-center text-slate-400 hover:text-white">✕</button>
             </div>
             <div class="flex flex-col gap-2">
-                <label class="text-xs font-medium text-slate-300">Gemini AI API Key (Saved Locally in HP)</label>
-                <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono">
-                <p class="text-[10px] text-slate-500 leading-relaxed">
-                    Key tidak pernah disimpan di server/GitHub. Disimpan murni di peramban lokal HP Anda.
+                <label class="text-xs font-semibold text-slate-300">Gemini AI API Key (Disimpan Lokal di HP)</label>
+                <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="bg-mdSurfaceHigh border border-mdOutline/30 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-mdPrimary font-mono">
+                <p class="text-[11px] text-slate-400 leading-relaxed mt-1">
+                    API Key Anda tersimpan aman di peramban HP lokal.
                 </p>
             </div>
-            <button onclick="saveSettings()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-xl text-xs transition">
+            <button onclick="saveSettings()" class="w-full bg-mdPrimary text-mdOnPrimary font-extrabold py-3 rounded-2xl text-xs transition">
                 Simpan Konfigurasi
             </button>
         </div>
@@ -146,7 +155,6 @@
             maxDER: 2.0
         };
 
-        // FETCH PROXY HELPER WITH TIMEOUT
         async function fetchWithTimeout(targetUrl, timeoutMs = 6000) {
             const controller = new AbortController();
             const id = setTimeout(() => controller.abort(), timeoutMs);
@@ -170,14 +178,10 @@
             return null;
         }
 
-        // =============================================================================
-        // 1. DYNAMIC TICKER PIPELINE (STRICT NO-HARDCODE)
-        // =============================================================================
         async function fetchDynamicIDXTickers() {
-            updateLoading("Memanggil API Resmi idx.co.id (TradingSummary)...", 10);
+            updateLoading("Memanggil API Resmi idx.co.id...", 10);
             let tickers = [];
             
-            // Try Source 1A: TradingSummary
             const summaryData = await fetchWithTimeout("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000", 5000);
             if (summaryData && summaryData.data) {
                 summaryData.data.forEach(item => {
@@ -186,9 +190,8 @@
                 });
             }
 
-            // Try Source 1B: CompanyProfiles if Summary fails
             if (tickers.length === 0) {
-                updateLoading("Mencoba Jalur Cadangan idx.co.id (CompanyProfiles)...", 15);
+                updateLoading("Mencoba Jalur Cadangan idx.co.id...", 15);
                 const profileData = await fetchWithTimeout("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000", 5000);
                 if (profileData && (profileData.Profiles || profileData.profiles)) {
                     let list = profileData.Profiles || profileData.profiles;
@@ -199,13 +202,12 @@
                 }
             }
 
-            // STRICT NO HARDCODED ARRAY FALLBACK! Return empty/null if fetch fails.
             if (tickers.length === 0) return null;
             return Array.from(new Set(tickers));
         }
 
         async function fetchDynamicCryptoTickers() {
-            updateLoading("Memanggil REST API Resmi Binance (24hr Ticker)...", 10);
+            updateLoading("Memanggil REST API Resmi Binance...", 10);
             try {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 5000);
@@ -223,7 +225,7 @@
                     
                 return active.length > 0 ? active : null;
             } catch (e) {
-                return null; // STRICT NO HARDCODED ARRAY FALLBACK!
+                return null;
             }
         }
 
@@ -292,9 +294,6 @@
             } catch (e) { return null; }
         }
 
-        // =============================================================================
-        // 2. QUANT MATH ENGINE
-        // =============================================================================
         function calculateRSI(closes, period = 14) {
             let gains = 0, losses = 0;
             for (let i = 1; i <= period; i++) {
@@ -398,9 +397,6 @@
             };
         }
 
-        // =============================================================================
-        // 3. DECISION ENGINE & DYNAMIC CATEGORIZATION
-        // =============================================================================
         function detectRegime(benchDf) {
             if (!benchDf || benchDf.length < 50) return { regime: "NEUTRAL_SIDEWAYS", volatility: "MODERATE" };
             const closes = benchDf.map(d => d.close);
@@ -424,14 +420,19 @@
             const nRS = Math.min(1, Math.max(0, (tf.relativeStrength20 + 0.10) / 0.20));
             const nFlow = Math.min(1, Math.max(0, (tf.cmf20 + 0.2) / 0.4)) * 0.5;
             const nRRR = Math.min(1, Math.max(0, tf.rrr / 5.0));
-            const prob = Math.round(((nMomo * 0.3) + (nRS * 0.3) + (nFlow * 0.2) + (nRRR * 0.2)) * 100);
+            
+            // Skor Probabilitas Gabungan
+            let prob = Math.round(((nMomo * 0.3) + (nRS * 0.3) + (nFlow * 0.2) + (nRRR * 0.2)) * 100);
+            
+            // Tambahan poin bonus jika masuk fase Siap Pump
+            if (tf.fase.includes("Siap Pump")) prob += 10;
+            prob = Math.min(99, Math.max(5, prob));
 
             let rec = "HOLD / MONITOR";
             if (!isCrypto && meta.der > CONFIG.maxDER) rec = "AVOID (REJECTED_BY_GATE: DER > 2.0x)";
             else if (prob >= 60 && tf.rrr >= 1.2) rec = "ACCUMULATE (HIGH PROBABILITY)";
             else if (prob < 40) rec = "AVOID / LOW PROBABILITY";
 
-            // DYNAMIC CATEGORIZATION (100% NO HARDCODED TICKERS)
             let categoryKey = "1. Undervalued Small/Mid-Cap (Hidden Gems)";
             if (isCrypto) {
                 categoryKey = "Kripto / Digital Assets";
@@ -456,9 +457,6 @@
             };
         }
 
-        // =============================================================================
-        // 4. AI GEMINI SYNTHESIZER
-        // =============================================================================
         async function generateGeminiAIExecutiveNarrative(nodeData) {
             const apiKey = localStorage.getItem("ZF_GEMINI_KEY") || "";
             if (!apiKey) return "<i>AI Executive Synthesis aktif ketika Gemini API Key dimasukkan di menu Config. Menyajikan data kuantitatif murni.</i>";
@@ -485,13 +483,10 @@
             }
         }
 
-        // =============================================================================
-        // 5. UI CONTROLLERS & RENDERERS
-        // =============================================================================
         function setAssetCategory(cat) {
             currentAssetCategory = cat;
-            document.getElementById('btnCatSaham').className = cat === 'saham' ? "py-2 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-md" : "py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
-            document.getElementById('btnCatCrypto').className = cat === 'crypto' ? "py-2 rounded-lg text-xs font-bold transition-all bg-amber-600 text-white shadow-md" : "py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+            document.getElementById('btnCatSaham').className = cat === 'saham' ? "py-2.5 rounded-xl text-xs font-bold transition-all bg-mdPrimary text-mdOnPrimary shadow-md" : "py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white";
+            document.getElementById('btnCatCrypto').className = cat === 'crypto' ? "py-2.5 rounded-xl text-xs font-bold transition-all bg-mdTertiary text-slate-950 shadow-md" : "py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white";
             document.getElementById('targetTicker').value = cat === 'saham' ? "BBRI" : "BTCUSDT";
         }
 
@@ -516,89 +511,87 @@
             const benchDf = isCrypto ? await fetchBinanceOHLCV(benchTicker) : await fetchYahooOHLCV(benchTicker);
             const regimeInfo = detectRegime(benchDf);
 
-            updateLoading(`Mengkalkulasi vektor kuantitatif & indikator...`, 70);
+            updateLoading(`Mengkalkulasi vektor kuantitatif...`, 70);
             const res = await processFullAssetNode(ticker, benchDf, isCrypto);
 
             if (!res) {
                 hideLoading();
                 document.getElementById('dashboardView').innerHTML = `
-                    <div class="glass-card rounded-2xl p-5 border border-red-500/50 text-red-400 font-mono text-xs flex flex-col gap-2">
+                    <div class="m3-card rounded-3xl p-5 border border-mdDanger/50 text-mdDanger font-mono text-xs flex flex-col gap-2">
                         <b class="text-sm">⚠️ DATA TIME OUT / OHLCV ERROR</b>
-                        <span>Gagal mengambil riwayat harga untuk ticker <b>${ticker}</b>. Pastikan simbol ticker benar atau coba beberapa saat lagi.</span>
+                        <span>Gagal mengambil riwayat harga untuk ticker <b>${ticker}</b>. Pastikan simbol ticker benar.</span>
                     </div>`;
                 return;
             }
 
-            updateLoading(`Generasi narasi Gemini AI...`, 90);
+            updateLoading(`Sintesis Narasi AI...`, 90);
             const aiNarrative = await generateGeminiAIExecutiveNarrative(res);
             hideLoading();
 
             const currency = isCrypto ? "$" : "Rp ";
-            const recColor = res.rec.includes('ACCUMULATE') ? 'text-emerald-400 border-emerald-500/50 glow-emerald' : (res.rec.includes('AVOID') ? 'text-red-400 border-red-500/50 glow-red' : 'text-yellow-400 border-yellow-500/50');
+            const recBadge = res.rec.includes('ACCUMULATE') ? 'bg-mdSuccess/20 text-mdSuccess border-mdSuccess/40' : (res.rec.includes('AVOID') ? 'bg-mdDanger/20 text-mdDanger border-mdDanger/40' : 'bg-mdWarning/20 text-mdWarning border-mdWarning/40');
 
             document.getElementById('dashboardView').innerHTML = `
-                <!-- RECOMMENDATION BANNER -->
-                <div class="glass-card rounded-2xl p-5 border-2 ${recColor} flex flex-col gap-3">
-                    <div class="flex justify-between items-center text-[10px] font-mono font-bold text-slate-400">
-                        <span>EXECUTION VECTOR // REJIM: ${regimeInfo.regime}</span>
-                        <span>CONFIDENCE: ${res.prob}%</span>
+                <!-- RECOMMENDATION HERO CARD -->
+                <div class="m3-card rounded-3xl p-6 border border-mdOutline/30 flex flex-col gap-4 shadow-xl">
+                    <div class="flex justify-between items-center text-xs font-mono font-bold text-slate-400">
+                        <span>REJIM: ${regimeInfo.regime}</span>
+                        <span class="text-mdPrimary">PROBABILITAS: ${res.prob}%</span>
                     </div>
-                    <div class="text-2xl sm:text-3xl font-black text-white font-mono tracking-wide">${res.rec}</div>
-                    <div class="flex flex-wrap gap-2 text-[10px] font-mono">
-                        <span class="bg-cyan-950/80 text-cyan-300 border border-cyan-800 px-2.5 py-1 rounded-lg font-bold">Fase: ${res.tf.fase}</span>
-                        <span class="bg-purple-950/80 text-purple-300 border border-purple-800 px-2.5 py-1 rounded-lg font-bold">Pilar: ${res.categoryKey}</span>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">${res.rec}</div>
+                    <div class="flex flex-wrap gap-2 text-xs font-mono">
+                        <span class="px-3 py-1 rounded-full font-bold border ${recBadge}">Fase: ${res.tf.fase}</span>
+                        <span class="px-3 py-1 rounded-full font-bold bg-mdSurfaceHigh text-slate-300 border border-mdOutline/30">${res.categoryKey}</span>
                     </div>
                 </div>
 
-                <!-- AI SYNTHESIS -->
-                <div class="glass-card rounded-2xl p-4 sm:p-5 border border-purple-500/30">
-                    <div class="text-xs font-bold text-purple-400 uppercase tracking-wider font-mono mb-2 flex items-center gap-2">
-                        <span>GEMINI AI EXECUTIVE SYNTHESIS</span>
-                    </div>
-                    <div class="text-slate-300 leading-relaxed text-xs sm:text-sm border-t border-slate-800/80 pt-3">
+                <!-- AI SYNTHESIS CARD -->
+                <div class="m3-card rounded-3xl p-5 border border-mdTertiary/30">
+                    <div class="text-xs font-bold text-mdTertiary font-mono mb-2">GEMINI AI EXECUTIVE SYNTHESIS</div>
+                    <div class="text-slate-300 leading-relaxed text-xs sm:text-sm border-t border-mdOutline/20 pt-3">
                         ${aiNarrative}
                     </div>
                 </div>
 
-                <!-- TELEMETRY METRICS GRID -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
-                    <div class="glass-card p-3 rounded-xl border border-slate-800">
-                        <span class="text-[10px] text-slate-500 block">RSI Percentile</span>
-                        <b class="text-white text-sm block mt-1">${(res.tf.rank * 100).toFixed(1)}%</b>
+                <!-- METRICS GRID -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
+                        <span class="text-[11px] text-slate-400 block font-sans">RSI Percentile</span>
+                        <b class="text-white text-base block mt-1">${(res.tf.rank * 100).toFixed(1)}%</b>
                     </div>
-                    <div class="glass-card p-3 rounded-xl border border-slate-800">
-                        <span class="text-[10px] text-slate-500 block">Mansfield RS (20D)</span>
-                        <b class="text-emerald-400 text-sm block mt-1">${(res.tf.relativeStrength20 * 100).toFixed(2)}%</b>
+                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
+                        <span class="text-[11px] text-slate-400 block font-sans">Mansfield RS (20D)</span>
+                        <b class="text-mdSuccess text-base block mt-1">${(res.tf.relativeStrength20 * 100).toFixed(2)}%</b>
                     </div>
-                    <div class="glass-card p-3 rounded-xl border border-slate-800">
-                        <span class="text-[10px] text-slate-500 block">CMF Accumulation</span>
-                        <b class="text-cyan-400 text-sm block mt-1">${res.tf.cmf20.toFixed(2)}</b>
+                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
+                        <span class="text-[11px] text-slate-400 block font-sans">CMF Flow</span>
+                        <b class="text-mdSecondary text-base block mt-1">${res.tf.cmf20.toFixed(2)}</b>
                     </div>
-                    <div class="glass-card p-3 rounded-xl border border-slate-800">
-                        <span class="text-[10px] text-slate-500 block">YTD VWAP Dist.</span>
-                        <b class="text-white text-sm block mt-1">${(res.tf.vwapDistortion * 100).toFixed(2)}%</b>
+                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
+                        <span class="text-[11px] text-slate-400 block font-sans">YTD VWAP Dist.</span>
+                        <b class="text-white text-base block mt-1">${(res.tf.vwapDistortion * 100).toFixed(2)}%</b>
                     </div>
                 </div>
 
-                <!-- EXECUTION BOUNDARIES -->
-                <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-800 font-mono text-xs flex flex-col gap-3">
-                    <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider">EXECUTION BOUNDARIES</div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                            <span class="text-[10px] text-slate-500 block">Entry Support</span>
-                            <b class="text-emerald-400 text-sm mt-0.5 block">${currency}${res.tf.support.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
+                <!-- BOUNDARIES -->
+                <div class="m3-card rounded-3xl p-5 border border-mdOutline/20 font-mono text-xs flex flex-col gap-3">
+                    <div class="text-xs font-bold text-mdPrimary">EXECUTION BOUNDARIES</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[10px] text-slate-400 block font-sans">Entry Support</span>
+                            <b class="text-mdSuccess text-sm mt-0.5 block">${currency}${res.tf.support.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
                         </div>
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                            <span class="text-[10px] text-slate-500 block">Target Exit</span>
-                            <b class="text-red-400 text-sm mt-0.5 block">${currency}${res.tf.resistance.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
+                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[10px] text-slate-400 block font-sans">Target Exit</span>
+                            <b class="text-mdDanger text-sm mt-0.5 block">${currency}${res.tf.resistance.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
                         </div>
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                            <span class="text-[10px] text-slate-500 block">Stop Loss ATR</span>
-                            <b class="text-red-500 text-sm mt-0.5 block">${currency}${res.tf.stopLoss.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
+                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[10px] text-slate-400 block font-sans">Stop Loss ATR</span>
+                            <b class="text-mdDanger text-sm mt-0.5 block">${currency}${res.tf.stopLoss.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
                         </div>
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                            <span class="text-[10px] text-slate-500 block">RRR Ratio</span>
-                            <b class="text-cyan-400 text-sm mt-0.5 block">1 : ${res.tf.rrr.toFixed(2)}</b>
+                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[10px] text-slate-400 block font-sans">RRR Ratio</span>
+                            <b class="text-mdPrimary text-sm mt-0.5 block">1 : ${res.tf.rrr.toFixed(2)}</b>
                         </div>
                     </div>
                 </div>
@@ -609,23 +602,18 @@
             const isCrypto = type === 'crypto';
             updateLoading(`Memanggil API daftar emiten dinamis...`, 15);
 
-            // FETCH TICKER POOL (NO HARDCODED FALLBACK)
             const tickerPool = isCrypto ? await fetchDynamicCryptoTickers() : await fetchDynamicIDXTickers();
             
-            // IF FETCH FAILS -> NOTIFY USER CLEARLY (NO HARDCODE ARRAY!)
             if (!tickerPool || tickerPool.length === 0) {
                 hideLoading();
                 document.getElementById('dashboardView').innerHTML = `
-                    <div class="glass-card rounded-2xl p-5 border border-amber-500/50 text-amber-300 font-mono text-xs flex flex-col gap-3">
-                        <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                            <span>DATA BURSA TIME OUT / UNREACHABLE</span>
-                        </div>
-                        <p class="text-slate-300 leading-relaxed">
-                            Gagal mengambil daftar emiten otomatis dari API ${isCrypto ? 'Binance' : 'idx.co.id'}. Server bursa sedang lambat atau memblokir CORS Proxy.
+                    <div class="m3-card rounded-3xl p-6 border border-mdWarning/40 text-mdWarning font-mono text-xs flex flex-col gap-3">
+                        <b class="text-sm">DATA BURSA TIME OUT / UNREACHABLE</b>
+                        <p class="text-slate-300 leading-relaxed font-sans">
+                            Gagal mengambil daftar emiten otomatis dari API ${isCrypto ? 'Binance' : 'idx.co.id'}.
                         </p>
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-cyan-400 font-bold">
-                            💡 SOLUSI: Silakan gunakan kolom input manual <b>Target Ticker</b> di atas untuk menganalisis aset secara langsung satu per satu.
+                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl text-mdPrimary font-bold font-sans">
+                            💡 Gunakan input manual <b>Target Ticker</b> di atas untuk menganalisis emiten pilihan Anda.
                         </div>
                     </div>`;
                 return;
@@ -636,111 +624,80 @@
             const benchDf = isCrypto ? await fetchBinanceOHLCV(benchTicker) : await fetchYahooOHLCV(benchTicker);
             const regimeInfo = detectRegime(benchDf);
 
-            let categorizedData = {
-                "3. Core Growth & Blue Chips (Jangkar)": [],
-                "2. Megatrend & Digital Ecosystem": [],
-                "4. Consumer Defensive & Dividend Aristocrats": [],
-                "1. Undervalued Small/Mid-Cap (Hidden Gems)": [],
-                "Kripto / Digital Assets": []
-            };
-
+            let allAssets = [];
             const total = tickerPool.length;
+            
             for (let i = 0; i < total; i++) {
                 const tk = tickerPool[i];
                 const percent = 25 + Math.round(((i + 1) / total) * 70);
                 updateLoading(`Evaluasi Telemetri ${tk} (${i + 1}/${total})...`, percent);
 
                 const res = await processFullAssetNode(tk, benchDf, isCrypto);
-                if (res && categorizedData[res.categoryKey]) {
-                    categorizedData[res.categoryKey].push(res);
-                }
+                if (res) allAssets.push(res);
             }
 
             hideLoading();
-            renderScreenerMatrix(categorizedData, regimeInfo);
+
+            // PENGURUTAN OTOMATIS BERDASARKAN EMITEN PALING MENJAMJIKAN (SKOR PROBABILITAS TERTINGGI)
+            allAssets.sort((a, b) => b.prob - a.prob);
+
+            renderSortedScreener(allAssets, regimeInfo);
         }
 
-        function renderScreenerMatrix(categorizedData, regimeInfo) {
-            let html = `
-                <div class="flex justify-between items-center border-b border-slate-800 pb-2 font-mono">
-                    <div>
-                        <h2 class="text-sm sm:text-base font-bold text-white tracking-wide">CATEGORIZED SCREENER MATRIX</h2>
-                        <p class="text-[10px] text-slate-500">Rejim Pasar: ${regimeInfo.regime}</p>
-                    </div>
-                </div>
-            `;
+        function renderSortedScreener(assets, regimeInfo) {
+            if (assets.length === 0) {
+                document.getElementById('dashboardView').innerHTML = `<div class="text-center text-slate-500 text-xs italic py-8">Tidak ada data ter-evaluasi.</div>`;
+                return;
+            }
 
-            for (let [category, items] of Object.entries(categorizedData)) {
-                if (items.length === 0) continue;
+            let cardsHtml = assets.map((item, index) => {
+                const rankBadge = index === 0 ? 'bg-amber-400 text-black font-extrabold' : (index === 1 ? 'bg-slate-300 text-black font-bold' : (index === 2 ? 'bg-amber-700 text-white font-bold' : 'bg-mdSurfaceHigh text-slate-400 font-mono'));
+                const recColor = item.rec.includes('ACCUMULATE') ? 'text-mdSuccess border-mdSuccess/30 bg-mdSuccess/10' : (item.rec.includes('AVOID') ? 'text-mdDanger border-mdDanger/30 bg-mdDanger/10' : 'text-mdWarning border-mdWarning/30 bg-mdWarning/10');
 
-                let rowsHtml = items.map(item => `
-                    <!-- MOBILE CARD VIEW -->
-                    <div class="glass-card rounded-xl p-3.5 border border-slate-800 flex flex-col gap-2 md:hidden">
-                        <div class="flex justify-between items-center">
-                            <span class="font-bold text-sm text-white font-mono">${item.ticker}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono ${item.rec.includes('ACCUMULATE') ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-800 text-slate-300'}">${item.rec}</span>
+                return `
+                    <div class="m3-card-interactive rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-full text-[11px] flex items-center justify-center ${rankBadge}">#${index + 1}</span>
+                                <div>
+                                    <h3 class="font-extrabold text-base text-white font-mono tracking-tight">${item.ticker}</h3>
+                                    <span class="text-[11px] text-slate-400 font-medium">${item.categoryKey}</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-extrabold text-mdPrimary font-mono block">${item.prob}% PROB</span>
+                                <span class="text-[10px] text-slate-400 font-mono">${item.isCrypto ? '$' : 'Rp '}${item.price.toLocaleString()}</span>
+                            </div>
                         </div>
-                        <div class="text-xs font-mono text-slate-300 flex justify-between">
-                            <span>Harga: ${item.isCrypto ? '$' : 'Rp '}${item.price.toLocaleString()}</span>
-                            <span class="text-cyan-400 font-bold">${item.tf.fase}</span>
+
+                        <div class="flex flex-wrap gap-2 text-[11px] font-mono border-t border-mdOutline/15 pt-3">
+                            <span class="px-2.5 py-1 rounded-full font-bold border ${recColor}">${item.rec}</span>
+                            <span class="px-2.5 py-1 rounded-full font-bold bg-mdSurfaceHigh text-mdSecondary border border-mdOutline/20">${item.tf.fase}</span>
                         </div>
-                        <div class="text-[10px] font-mono text-slate-400 border-t border-slate-800/80 pt-2">
+
+                        <div class="text-[11px] font-mono text-slate-400 bg-mdSurfaceHigh/60 p-2.5 rounded-2xl">
                             ${item.tf.telemetriRingkas}
                         </div>
                     </div>
-
-                    <!-- DESKTOP TABLE ROW -->
-                    <tr class="hidden md:table-row hover:bg-slate-800/40 border-b border-slate-800/60 font-mono text-xs">
-                        <td class="p-3 font-bold text-white">${item.ticker}</td>
-                        <td class="p-3 font-bold text-slate-200">${item.isCrypto ? '$' : 'Rp '}${item.price.toLocaleString()}</td>
-                        <td class="p-3 text-slate-300 whitespace-nowrap">${item.tf.telemetriRingkas}</td>
-                        <td class="p-3 text-cyan-300 font-bold whitespace-nowrap">${item.tf.fase}</td>
-                        <td class="p-3 text-red-300 whitespace-nowrap">${item.tf.manajemenRisiko}</td>
-                        <td class="p-3 whitespace-nowrap">
-                            <span class="px-2 py-1 rounded text-[10px] font-bold ${item.rec.includes('ACCUMULATE') ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-800 text-slate-300'}">${item.rec}</span>
-                        </td>
-                    </tr>
-                `).join('');
-
-                html += `
-                    <div class="glass-card rounded-2xl border border-slate-800 overflow-hidden my-2">
-                        <div class="px-4 py-3 bg-slate-900/90 border-b border-slate-800">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 font-mono">${category}</h3>
-                        </div>
-                        
-                        <!-- Mobile Vertical Stack -->
-                        <div class="p-2 flex flex-col gap-2 md:hidden">
-                            ${rowsHtml}
-                        </div>
-
-                        <!-- Desktop Table View -->
-                        <div class="hidden md:block overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-900/50 text-slate-500 uppercase text-[10px] font-mono border-b border-slate-800">
-                                        <th class="p-3">Asset Node</th>
-                                        <th class="p-3">Harga Live</th>
-                                        <th class="p-3">Telemetri Utama</th>
-                                        <th class="p-3">Fase Market</th>
-                                        <th class="p-3">Position Sizing / Risk</th>
-                                        <th class="p-3">Rekomendasi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${rowsHtml}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
                 `;
-            }
+            }).join('');
 
-            document.getElementById('dashboardView').innerHTML = html;
+            document.getElementById('dashboardView').innerHTML = `
+                <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3 font-mono">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-white tracking-tight">HASIL SCREENER (URUTAN POTENSI TERTINGGI)</h2>
+                        <p class="text-[11px] text-slate-400">Diurutkan berdasarkan Skor Probabilitas & Vektor Telemetri</p>
+                    </div>
+                    <span class="text-[10px] font-bold bg-mdPrimary/10 text-mdPrimary border border-mdPrimary/30 px-2.5 py-1 rounded-full">
+                        ${assets.length} Emiten
+                    </span>
+                </div>
+                <div class="flex flex-col gap-3">
+                    ${cardsHtml}
+                </div>
+            `;
         }
 
-        // =============================================================================
-        // 6. INITIALIZATION & UTILS
-        // =============================================================================
         function toggleSettingsModal() {
             document.getElementById('settingsModal').classList.toggle('hidden');
         }
