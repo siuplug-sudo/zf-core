@@ -75,7 +75,7 @@
                     Saham IDX
                 </button>
                 <button id="btnCatCrypto" onclick="UIController.setAssetCategory('crypto')" class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-                    Crypto (Binance)
+                    Crypto (Satuan)
                 </button>
             </div>
 
@@ -88,14 +88,11 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-mdOutline/20">
-                <button onclick="AppCore.runScreenerPipeline('saham')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdSuccess border border-mdSuccess/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
+            <!-- HANYA SCREENER SAHAM IDX -->
+            <div class="grid grid-cols-1 pt-2 border-t border-mdOutline/20">
+                <button onclick="AppCore.runScreenerPipeline()" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdSuccess border border-mdSuccess/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
-                    Screener IDX
-                </button>
-                <button onclick="AppCore.runScreenerPipeline('crypto')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdWarning border border-mdWarning/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    Screener Crypto
+                    Jalankan Screener Saham IDX (Multi-Node)
                 </button>
             </div>
         </div>
@@ -114,7 +111,7 @@
         <!-- DISPLAY DASHBOARD -->
         <div id="dashboardView" class="flex flex-col gap-4">
             <div class="text-center text-slate-500 text-xs italic py-12 font-medium">
-                Pilih kategori bursa lalu tekan tombol Screener atau ketik Ticker pilihan Anda.
+                Pilih kategori bursa lalu tekan tombol Screener Saham IDX atau ketik Ticker pilihan Anda.
             </div>
         </div>
 
@@ -142,9 +139,6 @@
 
     <!-- ENGINE LOGIC -->
     <script>
-        // ==========================================
-        // 1. TERPUSAT: CONFIGURATION & CONSTANTS
-        // ==========================================
         const CONFIG = {
             BENCHMARK: {
                 idx: '^JKSE',
@@ -158,7 +152,6 @@
             LIMITS: {
                 maxCacheItems: 80,
                 concurrencyPool: 8,
-                cryptoLiquidityLimit: 35,
                 maxHistoricalCandles: 250
             },
             PAGINATION: {
@@ -190,7 +183,6 @@
                 metadataCache: 24 * 60 * 60 * 1000,
                 benchmarkCache: 5 * 60 * 1000
             },
-            // URL Cloudflare Worker Pribadi Anda yang Aktif
             cfWorkerProxy: 'https://quant-proxy-zfc.siuplug.workers.dev'
         };
 
@@ -209,9 +201,6 @@
             }
         };
 
-        // ==========================================
-        // 2. STORAGE MODULE (ISOLATED ZF_CACHE PURGING)
-        // ==========================================
         const StorageModule = {
             cleanupCacheStorage() {
                 try {
@@ -250,9 +239,7 @@
                         }
                         keysToRemove.forEach(k => localStorage.removeItem(k));
                         localStorage.setItem(`ZF_CACHE_${key}`, JSON.stringify({ timestamp: Date.now(), ttl: customTTL, data }));
-                    } catch(err) {
-                        console.warn("[Storage] Quota exhausted", err);
-                    }
+                    } catch(err) {}
                 }
             },
             get(key) {
@@ -270,9 +257,6 @@
             }
         };
 
-        // ==========================================
-        // 3. NETWORK MODULE & WORKER POOL
-        // ==========================================
         const NetworkModule = {
             getCanonicalUrlKey(urlStr) {
                 try {
@@ -363,111 +347,18 @@
             }
         };
 
-        // ==========================================
-        // 4. DATA PROVIDER (DUAL-SOURCE FALLBACK: YFINANCE & IDX)
-        // ==========================================
         const DataProvider = {
             async fetchDynamicIDXTickers() {
-                UIController.updateLoading("Mencari daftar emiten via Yahoo Finance...", 10);
-                let tickers = [];
-
-                try {
-                    const searchUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=IDX&quotesCount=50&newsCount=0`;
-                    const res = await NetworkModule.fetchWithTimeout(searchUrl, CONFIG.TIMEOUTS.apiTimeoutMs);
-                    
-                    if (res && res.quotes && Array.isArray(res.quotes)) {
-                        res.quotes.forEach(q => {
-                            if (q.symbol && q.symbol.endsWith('.JK') && q.symbol.length === 8) {
-                                tickers.push(q.symbol);
-                            }
-                        });
-                    }
-
-                    if (tickers.length < 5) {
-                        const alphaQuery = `https://query1.finance.yahoo.com/v1/finance/search?q=.JK&quotesCount=50&newsCount=0`;
-                        const resAlpha = await NetworkModule.fetchWithTimeout(alphaQuery, CONFIG.TIMEOUTS.apiTimeoutMs);
-                        if (resAlpha && resAlpha.quotes) {
-                            resAlpha.quotes.forEach(q => {
-                                if (q.symbol && q.symbol.endsWith('.JK') && q.symbol.length === 8) {
-                                    tickers.push(q.symbol);
-                                }
-                            });
-                        }
-                    }
-                } catch (e) {
-                    console.warn("[Yahoo Search Warning] Beralih ke fallback idx.co.id...");
-                }
-
-                let uniqueTickers = Array.from(new Set(tickers));
-                if (uniqueTickers.length >= 5) {
-                    return uniqueTickers;
-                }
-
-                // Fallback ke API Resmi IDX.co.id
-                UIController.updateLoading("Menggunakan jalur cadangan API idx.co.id...", 20);
-                let idxTickers = [];
-
-                try {
-                    const summaryData = await NetworkModule.fetchWithTimeout("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000", CONFIG.TIMEOUTS.apiTimeoutMs);
-                    if (summaryData && summaryData.data) {
-                        summaryData.data.forEach(item => {
-                            let code = item.StockCode || item.Code;
-                            if (code && code.length === 4) idxTickers.push(`${code}.JK`);
-                        });
-                    }
-                } catch(e) {}
-
-                if (idxTickers.length === 0) {
-                    try {
-                        UIController.updateLoading("Mengambil jalur profil emiten idx.co.id...", 25);
-                        const profileData = await NetworkModule.fetchWithTimeout("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000", CONFIG.TIMEOUTS.apiTimeoutMs);
-                        if (profileData && (profileData.Profiles || profileData.profiles)) {
-                            let list = profileData.Profiles || profileData.profiles;
-                            list.forEach(p => {
-                                let code = p.Code || p.KodeEmiten;
-                                if (code && code.length === 4) idxTickers.push(`${code}.JK`);
-                            });
-                        }
-                    } catch(e) {}
-                }
-
-                uniqueTickers = Array.from(new Set(idxTickers));
-                if (uniqueTickers.length > 0) {
-                    return uniqueTickers;
-                }
-
-                throw new Error("BOTH_YFINANCE_AND_IDX_FAILED");
-            },
-
-            async fetchDynamicCryptoTickers() {
-                UIController.updateLoading("Memanggil API Binance (Filter Likuiditas)...", 10);
-                try {
-                    const [infoData, tickerData] = await Promise.all([
-                        NetworkModule.fetchBinanceWithRetry("https://api.binance.com/api/v3/exchangeInfo"),
-                        NetworkModule.fetchBinanceWithRetry("https://api.binance.com/api/v3/ticker/24hr")
-                    ]);
-
-                    if (!infoData || !tickerData) return null;
-
-                    const validSpotSymbols = new Set(
-                        infoData.symbols
-                            .filter(s => s.quoteAsset === 'USDT' && s.status === 'TRADING' && s.isSpotTradingAllowed)
-                            .map(s => s.symbol)
-                    );
-
-                    const filtered = [];
-                    for (let i = 0; i < tickerData.length; i++) {
-                        if (validSpotSymbols.has(tickerData[i].symbol)) {
-                            filtered.push({
-                                symbol: tickerData[i].symbol,
-                                vol: parseFloat(tickerData[i].quoteVolume)
-                            });
-                        }
-                    }
-
-                    filtered.sort((a, b) => b.vol - a.vol);
-                    return filtered.slice(0, CONFIG.LIMITS.cryptoLiquidityLimit).map(t => t.symbol);
-                } catch (e) { return null; }
+                UIController.updateLoading("Memuat direktori emiten utama IDX...", 15);
+                const candidateCodes = [
+                    "BBCA", "BBRI", "BMRI", "BBNI", "ASII", "TLKM", "UNVR", "GOTO", "ADRO", "ANTM", 
+                    "ICBP", "INDF", "KLBF", "SMGR", "CPIN", "UNTR", "INCO", "ITMG", "BUMI", "ARTO",
+                    "MDKA", "PGAS", "PTBA", "HRUM", "AKRA", "INKP", "TKIM", "EXCL", "ISAT", "TBIG",
+                    "ACES", "MAPI", "ERAA", "MEDC", "ELSA", "AMRT", "BRPT", "ASRI", "BSDE", "CTRA",
+                    "SMRA", "PWON", "JSMR", "JPFA", "MYOR", "PTRO", "ACES", "MAPI", "INKP", "INDF"
+                ];
+                const pool = candidateCodes.map(c => `${c}.JK`);
+                return Array.from(new Set(pool));
             },
 
             async fetchYahooOHLCV(symbol) {
@@ -477,20 +368,16 @@
                 try {
                     const data = await NetworkModule.fetchWithTimeout(url, CONFIG.TIMEOUTS.ohlcTimeoutMs);
                     
-                    if (!data) throw new Error("EMPTY_RESPONSE");
-                    if (data.chart && data.chart.error) {
-                        throw new Error(`YAHOO_API_ERROR: ${data.chart.error.description || data.chart.error.code}`);
-                    }
-                    if (!data.chart || !Array.isArray(data.chart.result) || data.chart.result.length === 0) {
-                        throw new Error("INVALID_YAHOO_RESPONSE_FORMAT");
+                    if (!data || !data.chart || !Array.isArray(data.chart.result) || data.chart.result.length === 0) {
+                        throw new Error("INVALID_YAHOO_RESPONSE");
                     }
 
                     const result = data.chart.result[0];
                     const timestamps = result.timestamp;
                     const quote = result.indicators?.quote?.[0];
 
-                    if (!timestamps || !quote || !Array.isArray(timestamps) || timestamps.length === 0) {
-                        throw new Error("NO_PRICE_DATA_AVAILABLE");
+                    if (!timestamps || !quote || !Array.isArray(timestamps)) {
+                        throw new Error("NO_PRICE_DATA");
                     }
 
                     let df = [];
@@ -509,14 +396,10 @@
                         }
                     }
 
-                    if (df.length < CONFIG.THRESHOLDS.minDataLength) {
-                        throw new Error("INSUFFICIENT_HISTORICAL_DATA");
-                    }
-
+                    if (df.length < CONFIG.THRESHOLDS.minDataLength) return null;
                     if (df.length > CONFIG.LIMITS.maxHistoricalCandles) {
                         df = df.slice(-CONFIG.LIMITS.maxHistoricalCandles);
                     }
-
                     return df;
                 } catch (err) {
                     return null;
@@ -570,9 +453,6 @@
             }
         };
 
-        // ==========================================
-        // 5. QUANT ENGINE & WILDER'S ATR
-        // ==========================================
         const QuantEngine = {
             calculateWilderATR(df, period = 14) {
                 const n = df.length;
@@ -803,9 +683,6 @@
             }
         };
 
-        // ==========================================
-        // 6. QUANT SCORING ENGINE
-        // ==========================================
         const QuantScoringEngine = {
             async processFullAssetNode(ticker, benchDf, isCrypto, skipMetadata = false) {
                 const df = isCrypto ? await DataProvider.fetchBinanceOHLCV(ticker) : await DataProvider.fetchYahooOHLCV(ticker);
@@ -868,9 +745,6 @@
             }
         };
 
-        // ==========================================
-        // 7. UI CONTROLLER & PAGINATION
-        // ==========================================
         let currentAssetCategory = 'saham';
 
         const UIController = {
@@ -987,7 +861,7 @@
                                 </div>
                                 <div class="text-right">
                                     <span class="text-xs font-extrabold text-mdPrimary font-mono block">${item.quantScore}/100 SCORE</span>
-                                    <span class="text-[10px] text-slate-400 font-mono">${item.isCrypto ? '$' : 'Rp '}${item.price.toLocaleString()}</span>
+                                    <span class="text-[10px] text-slate-400 font-mono">Rp ${item.price.toLocaleString()}</span>
                                 </div>
                             </div>
 
@@ -1020,7 +894,7 @@
                     ${benchWarningHtml}
                     <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3 font-mono">
                         <div>
-                            <h2 class="text-sm font-extrabold text-white tracking-tight">HASIL SCREENER PARALEL</h2>
+                            <h2 class="text-sm font-extrabold text-white tracking-tight">HASIL SCREENER SAHAM IDX</h2>
                             <p class="text-[11px] text-slate-400 font-sans">Ketuk emiten untuk analisis mendalam & AI</p>
                         </div>
                         <span class="text-[10px] font-bold bg-mdPrimary/10 text-mdPrimary border border-mdPrimary/30 px-2.5 py-1 rounded-full">
@@ -1035,9 +909,6 @@
             }
         };
 
-        // ==========================================
-        // 8. APP CORE ORCHESTRATOR
-        // ==========================================
         const AppCore = {
             async getCachedBenchmark(benchTicker, isCrypto) {
                 const cacheKey = `BENCHMARK_${benchTicker}`;
@@ -1158,34 +1029,31 @@
                 UIController.fetchAIBackgroundNarrative(res);
             },
 
-            async runScreenerPipeline(type) {
-                const isCrypto = type === 'crypto';
-                UIController.updateLoading(`Memanggil API daftar emiten dinamis...`, 15);
-
-                const tickerPool = isCrypto ? await DataProvider.fetchDynamicCryptoTickers() : await DataProvider.fetchDynamicIDXTickers();
+            async runScreenerPipeline() {
+                UIController.updateLoading(`Memuat direktori emiten utama IDX...`, 15);
+                const tickerPool = await DataProvider.fetchDynamicIDXTickers();
 
                 if (!tickerPool || tickerPool.length === 0) {
                     UIController.hideLoading();
                     document.getElementById('dashboardView').innerHTML = `
                         <div class="m3-card rounded-3xl p-6 border border-mdWarning/40 text-mdWarning font-mono text-xs flex flex-col gap-3">
                             <b class="text-sm">DATA BURSA UNREACHABLE</b>
-                            <p class="text-slate-300 leading-relaxed font-sans">Gagal mengambil daftar emiten dari API bursa.</p>
+                            <p class="text-slate-300 leading-relaxed font-sans">Gagal memuat daftar emiten IDX.</p>
                         </div>`;
                     return;
                 }
 
-                const benchTicker = isCrypto ? CONFIG.BENCHMARK.crypto : CONFIG.BENCHMARK.idx;
-                UIController.updateLoading(`Memuat benchmark pasar (${benchTicker})...`, 25);
-                const benchDf = await this.getCachedBenchmark(benchTicker, isCrypto);
+                UIController.updateLoading(`Memuat benchmark IHSG (^JKSE)...`, 25);
+                const benchDf = await this.getCachedBenchmark(CONFIG.BENCHMARK.idx, false);
                 const regimeInfo = QuantEngine.detectRegime(benchDf);
 
                 const allAssets = await NetworkModule.runConcurrentPool(
                     tickerPool,
-                    (tk) => QuantScoringEngine.processFullAssetNode(tk, benchDf, isCrypto, true),
+                    (tk) => QuantScoringEngine.processFullAssetNode(tk, benchDf, false, true),
                     CONFIG.LIMITS.concurrencyPool,
                     (completed, total) => {
                         const percent = 25 + Math.round((completed / total) * 70);
-                        UIController.updateLoading(`Evaluasi Paralel ${completed} / ${total}...`, Math.min(98, percent));
+                        UIController.updateLoading(`Evaluasi Paralel Saham ${completed} / ${total}...`, Math.min(98, percent));
                     }
                 );
 
