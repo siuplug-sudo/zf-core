@@ -1,1 +1,1 @@
-!pip install fastapi uvicorn yfinance python-multipart nest_asyncio google-genai ccxt requests --quiet
+fastapi uvicorn yfinance python-multipart nest_asyncio google-genai ccxt requests
