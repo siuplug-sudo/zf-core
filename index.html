@@ -86,30 +86,41 @@
         const DEFAULT_CRYPTO_POOL = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT"];
 
         async function fetchYahooOHLCV(symbol) {
-            const ticker = symbol.endsWith('.JK') || symbol.startsWith('^') ? symbol : `${symbol}.JK`;
-            const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2y`;
-            try {
-                const res = await fetch(url);
-                const data = await res.json();
-                const result = data.chart.result[0];
-                const timestamps = result.timestamp;
-                const quote = result.indicators.quote[0];
-                
-                let df = [];
-                for (let i = 0; i < timestamps.length; i++) {
-                    if (quote.close[i] !== null && quote.volume[i] > 0) {
-                        df.push({
-                            open: quote.open[i],
-                            high: quote.high[i],
-                            low: quote.low[i],
-                            close: quote.close[i],
-                            volume: quote.volume[i]
-                        });
-                    }
-                }
-                return df;
-            } catch (e) { return null; }
+    const ticker = symbol.endsWith('.JK') || symbol.startsWith('^') ? symbol : `${symbol}.JK`;
+    const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2y`;
+    
+    // CORS Proxy untuk menembus pemblokiran browser
+    const primaryProxy = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+    const fallbackProxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+
+    try {
+        let res = await fetch(primaryProxy);
+        if (!res.ok) {
+            res = await fetch(fallbackProxy);
         }
+        const data = await res.json();
+        const result = data.chart.result[0];
+        const timestamps = result.timestamp;
+        const quote = result.indicators.quote[0];
+        
+        let df = [];
+        for (let i = 0; i < timestamps.length; i++) {
+            if (quote.close[i] !== null && quote.volume[i] > 0) {
+                df.push({
+                    open: quote.open[i],
+                    high: quote.high[i],
+                    low: quote.low[i],
+                    close: quote.close[i],
+                    volume: quote.volume[i]
+                });
+            }
+        }
+        return df;
+    } catch (e) {
+        console.error("Fetch Yahoo Error:", e);
+        return null;
+    }
+}
 
         async function fetchBinanceOHLCV(symbol) {
             const cleanSym = symbol.replace('/', '').replace('-', '').toUpperCase();
