@@ -88,7 +88,6 @@
                 </button>
             </div>
 
-            <!-- HANYA SCREENER SAHAM IDX -->
             <div class="grid grid-cols-1 pt-2 border-t border-mdOutline/20">
                 <button onclick="AppCore.runScreenerPipeline()" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdSuccess border border-mdSuccess/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
@@ -273,53 +272,28 @@
                 const cached = StorageModule.get(canonicalKey);
                 if (cached) return cached;
 
-                const proxies = [];
-                if (CONFIG.cfWorkerProxy) proxies.push(`${CONFIG.cfWorkerProxy}?url=${encodeURIComponent(targetUrl)}`);
-                proxies.push(
-                    `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
-                    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
-                );
+                const workerUrl = CONFIG.cfWorkerProxy ? `${CONFIG.cfWorkerProxy}?url=${encodeURIComponent(targetUrl)}` : targetUrl;
 
-                for (let proxy of proxies) {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), timeoutMs);
-                    try {
-                        const res = await fetch(proxy, { signal: controller.signal });
-                        if (res.status === 429) throw new Error("HTTP_429_RATE_LIMIT");
-                        if (res.status === 403 || res.status === 401) throw new Error("HTTP_403_FORBIDDEN");
-                        if (res.status === 404) throw new Error("HTTP_404_NOT_FOUND");
-                        if (res.ok) {
-                            const text = await res.text();
-                            let parsed;
-                            try { parsed = JSON.parse(text); } catch (e) { parsed = text; }
-                            StorageModule.set(canonicalKey, parsed);
-                            return parsed;
-                        }
-                    } catch (e) {
-                        if (e.message && e.message.startsWith("HTTP_")) throw e;
-                        continue;
-                    } finally {
-                        clearTimeout(timer);
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const res = await fetch(workerUrl, { signal: controller.signal });
+                    if (res.status === 429) throw new Error("HTTP_429_RATE_LIMIT");
+                    if (res.status === 403 || res.status === 401) throw new Error("HTTP_403_FORBIDDEN");
+                    if (res.status === 404) throw new Error("HTTP_404_NOT_FOUND");
+                    if (res.ok) {
+                        const text = await res.text();
+                        let parsed;
+                        try { parsed = JSON.parse(text); } catch (e) { parsed = text; }
+                        StorageModule.set(canonicalKey, parsed);
+                        return parsed;
                     }
+                    throw new Error(`HTTP_ERROR_${res.status}`);
+                } catch (e) {
+                    throw e;
+                } finally {
+                    clearTimeout(timer);
                 }
-                throw new Error("PROXY_NETWORK_ERROR");
-            },
-
-            async fetchBinanceWithRetry(url, retries = 3, delayMs = 400) {
-                for (let i = 0; i < retries; i++) {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), CONFIG.TIMEOUTS.apiTimeoutMs);
-                    try {
-                        const res = await fetch(url, { signal: controller.signal });
-                        if (res.ok) return await res.json();
-                    } catch (e) {
-                        if (i === retries - 1) return null;
-                        await new Promise(r => setTimeout(r, delayMs * Math.pow(2, i)));
-                    } finally {
-                        clearTimeout(timer);
-                    }
-                }
-                return null;
             },
 
             async runConcurrentPool(items, workerFn, concurrency = CONFIG.LIMITS.concurrencyPool, onProgress = null) {
@@ -355,14 +329,24 @@
                     "ICBP", "INDF", "KLBF", "SMGR", "CPIN", "UNTR", "INCO", "ITMG", "BUMI", "ARTO",
                     "MDKA", "PGAS", "PTBA", "HRUM", "AKRA", "INKP", "TKIM", "EXCL", "ISAT", "TBIG",
                     "ACES", "MAPI", "ERAA", "MEDC", "ELSA", "AMRT", "BRPT", "ASRI", "BSDE", "CTRA",
-                    "SMRA", "PWON", "JSMR", "JPFA", "MYOR", "PTRO", "ACES", "MAPI", "INKP", "INDF"
+                    "SMRA", "PWON", "JSMR", "JPFA", "MYOR", "PTRO"
                 ];
                 const pool = candidateCodes.map(c => `${c}.JK`);
                 return Array.from(new Set(pool));
             },
 
+            cleanStockSymbol(symbol) {
+                if (!symbol) return '^JKSE';
+                let sym = symbol.toUpperCase().trim();
+                if (sym.startsWith('^')) return sym;
+                if (!sym.endsWith('.JK')) {
+                    sym += '.JK';
+                }
+                return sym;
+            },
+
             async fetchYahooOHLCV(symbol) {
-                const ticker = symbol.endsWith('.JK') || symbol.startsWith('^') ? symbol : `${symbol}.JK`;
+                const ticker = this.cleanStockSymbol(symbol);
                 const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2y`;
                 
                 try {
@@ -406,28 +390,76 @@
                 }
             },
 
+            // BINANCE MULTI-ENDPOINT DIRECT FETCH & CRYPTOCOMPARE FALLBACK
             async fetchBinanceOHLCV(symbol) {
-                const cleanSym = symbol.replace('/', '').replace('-', '').toUpperCase();
-                const url = `https://api.binance.com/api/v3/klines?symbol=${cleanSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`;
-                const data = await NetworkModule.fetchBinanceWithRetry(url, 3, 300);
-                if (!data || !Array.isArray(data)) return null;
+                const cleanSym = (symbol || 'BTCUSDT').toUpperCase().replace('/', '').replace('-', '').trim();
+                const finalSym = cleanSym.includes('USDT') ? cleanSym : cleanSym + 'USDT';
 
-                return data.map(d => {
-                    const dt = new Date(d[0]);
-                    return {
-                        date: dt,
-                        dateKey: dt.toISOString().split('T')[0],
-                        open: parseFloat(d[1]),
-                        high: parseFloat(d[2]),
-                        low: parseFloat(d[3]),
-                        close: parseFloat(d[4]),
-                        volume: parseFloat(d[5])
-                    };
-                });
+                const endpoints = [
+                    `https://api.binance.com/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`,
+                    `https://data-api.binance.vision/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`,
+                    `https://api1.binance.com/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`,
+                    `https://api3.binance.com/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`
+                ];
+
+                // 1. Direct Browser Fetch
+                for (const url of endpoints) {
+                    try {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 4000);
+                        const res = await fetch(url, { signal: controller.signal });
+                        clearTimeout(timer);
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (Array.isArray(data) && data.length >= CONFIG.THRESHOLDS.minDataLength) {
+                                return data.map(d => ({
+                                    date: new Date(d[0]),
+                                    dateKey: new Date(d[0]).toISOString().split('T')[0],
+                                    open: parseFloat(d[1]),
+                                    high: parseFloat(d[2]),
+                                    low: parseFloat(d[3]),
+                                    close: parseFloat(d[4]),
+                                    volume: parseFloat(d[5])
+                                }));
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                // 2. Fallback CryptoCompare API (CORS Free & Anti-Block)
+                try {
+                    const coin = finalSym.replace('USDT', '');
+                    const ccUrl = `https://min-api.cryptocompare.com/data/v2/histoDay?fsym=${coin}&tsym=USDT&limit=${CONFIG.LIMITS.maxHistoricalCandles}`;
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 5000);
+                    const res = await fetch(ccUrl, { signal: controller.signal });
+                    clearTimeout(timer);
+
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.Data && Array.isArray(json.Data.Data)) {
+                            const list = json.Data.Data;
+                            if (list.length >= CONFIG.THRESHOLDS.minDataLength) {
+                                return list.map(d => ({
+                                    date: new Date(d.time * 1000),
+                                    dateKey: new Date(d.time * 1000).toISOString().split('T')[0],
+                                    open: d.open,
+                                    high: d.high,
+                                    low: d.low,
+                                    close: d.close,
+                                    volume: d.volumeto || d.volumefrom
+                                }));
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                return null;
             },
 
             async fetchYahooMetadata(symbol) {
-                const ticker = symbol.endsWith('.JK') ? symbol : `${symbol}.JK`;
+                const ticker = this.cleanStockSymbol(symbol);
                 const cacheKey = `META_${ticker}`;
                 const cached = StorageModule.get(cacheKey);
                 if (cached) return cached;
@@ -794,7 +826,7 @@
                 }
 
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-                const prompt = `Anda adalah Senior Quant Analyst. Jelaskan analisis terstruktur (2 paragraf) untuk ${nodeData.ticker}:
+                const prompt = `Anda adalah Senior Quant Analyst. Jelaskan analisis terstruktur (2 paragraf) untuk ${nodeData.rawTicker}:
                 - Harga Live: ${nodeData.price} | Keputusan: ${nodeData.rec} | Quant Confidence Score: ${nodeData.quantScore}/100
                 - Telemetry Vector: Fase Market=${nodeData.tf.fase}, Excess Return Alpha=${nodeData.tf.benchmarkActive ? (nodeData.tf.relRetScore*100).toFixed(2) + '%' : 'Disabled'}, CMF Flow=${nodeData.tf.cmf20.toFixed(2)}, RVOL=${nodeData.tf.rvol.toFixed(2)}x, VWAP Dist=${(nodeData.tf.vwapDistortion*100).toFixed(2)}%
                 - Execution Boundaries: Support Zone=${nodeData.tf.support}, Target Exit=${nodeData.tf.resistance}, Stop Loss ATR=${nodeData.tf.stopLoss} (RRR 1:${nodeData.tf.rrr.toFixed(2)})`;
@@ -855,7 +887,7 @@
                                 <div class="flex items-center gap-2.5">
                                     <span class="w-6 h-6 rounded-full text-[11px] flex items-center justify-center ${rankBadge}">#${globalRank}</span>
                                     <div>
-                                        <h3 class="font-extrabold text-base text-white font-mono tracking-tight">${item.ticker}</h3>
+                                        <h3 class="font-extrabold text-base text-white font-mono tracking-tight">${item.rawTicker}</h3>
                                         <span class="text-[11px] text-slate-400 font-medium">${item.categoryKey}</span>
                                     </div>
                                 </div>
@@ -927,14 +959,19 @@
 
             async runSingleNodeAnalysis(inputTickerOverride = null) {
                 const rawInput = inputTickerOverride || document.getElementById('targetTicker').value;
-                const ticker = Security.escapeHTML(rawInput.toUpperCase().trim());
+                let ticker = Security.escapeHTML(rawInput.toUpperCase().trim());
+
+                const isCrypto = currentAssetCategory === 'crypto' || ticker.includes('USDT') || ['BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'BNB'].includes(ticker);
+                
+                if (isCrypto && !ticker.includes('USDT')) {
+                    ticker += 'USDT';
+                }
 
                 if (!Security.isValidTicker(ticker)) {
                     alert("Ticker tidak valid! Gunakan format standar seperti BBRI atau BTCUSDT.");
                     return;
                 }
 
-                const isCrypto = currentAssetCategory === 'crypto' || ticker.includes('USDT');
                 UIController.updateLoading(`Memindai node telemetri ${ticker}...`, 30);
 
                 const benchTicker = isCrypto ? CONFIG.BENCHMARK.crypto : CONFIG.BENCHMARK.idx;
@@ -963,14 +1000,22 @@
                         <span>⚠️ Benchmark (${benchTicker}) Unavailable — Relative Strength Alpha dinonaktifkan sementara.</span>
                     </div>` : '';
 
+                // HEADER TAMPILKAN TICKER LENGKAP SEBAGAI JUDUL UTAMA
                 document.getElementById('dashboardView').innerHTML = `
                     ${benchWarningHtml}
                     <div class="m3-card rounded-3xl p-6 border border-mdOutline/30 flex flex-col gap-4 shadow-xl">
+                        <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3">
+                            <div>
+                                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">${isCrypto ? 'Analisis Asset Kripto' : 'Analisis Emiten Saham'}</span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight mt-0.5">${res.rawTicker} <span class="text-xs font-normal text-slate-400 font-sans">(${currency}${res.price.toLocaleString()})</span></h2>
+                            </div>
+                            <span class="text-xs font-extrabold bg-mdPrimary/10 text-mdPrimary border border-mdPrimary/30 px-3 py-1.5 rounded-full font-mono">SCORE: ${res.quantScore}/100</span>
+                        </div>
+
                         <div class="flex justify-between items-center text-xs font-mono font-bold text-slate-400">
                             <span>REJIM: ${regimeInfo.regime} (${regimeInfo.volatility})</span>
-                            <span class="text-mdPrimary">QUANT SCORE: ${res.quantScore}/100</span>
                         </div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">${res.rec}</div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-white font-mono tracking-tight">${res.rec}</div>
                         <div class="flex flex-wrap gap-2 text-xs font-mono">
                             <span class="px-3 py-1 rounded-full font-bold border ${recBadge}">Fase: ${res.tf.fase}</span>
                             <span class="px-3 py-1 rounded-full font-bold bg-mdSurfaceHigh text-slate-300 border border-mdOutline/30">${res.categoryKey}</span>
