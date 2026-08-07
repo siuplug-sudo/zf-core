@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZF-CORE V27.0 // QUANT & TELEMETRY ENGINE</title>
+    <title>ZF-CORE V27.0 // NO-HARDCODE QUANT ENGINE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -13,9 +13,7 @@
                     colors: {
                         darkbg: '#080C14',
                         cardbg: '#0F172A',
-                        cardborder: '#1E293B',
-                        cyan glow: '#06B6D4',
-                        emeraldglow: '#10B981'
+                        cardborder: '#1E293B'
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -33,14 +31,13 @@
         .glow-cyan { box-shadow: 0 0 20px -5px rgba(6, 182, 212, 0.3); }
         .glow-emerald { box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.3); }
         .glow-red { box-shadow: 0 0 20px -5px rgba(239, 68, 68, 0.3); }
-        /* Hide scrollbars for slick mobile look */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col pb-10 selection:bg-cyan-500 selection:text-black">
 
-    <!-- HEADER / APP BAR -->
+    <!-- HEADER -->
     <header class="sticky top-0 z-50 glass-card border-b border-slate-800/80 px-4 py-3 flex justify-between items-center">
         <div class="flex items-center gap-2.5">
             <div class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></div>
@@ -48,7 +45,7 @@
                 <h1 class="text-sm font-black tracking-wider text-white font-mono flex items-center gap-1.5">
                     ZF-CORE <span class="bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-[9px] px-1.5 py-0.5 rounded font-bold">V27.0</span>
                 </h1>
-                <p class="text-[10px] text-slate-400">Dynamic Pipeline (IDX + YFinance + Binance)</p>
+                <p class="text-[10px] text-slate-400">Pure Dynamic Pipeline (No Hardcoded Fallbacks)</p>
             </div>
         </div>
         <button onclick="toggleSettingsModal()" class="p-2 rounded-xl bg-slate-800/60 border border-slate-700 text-slate-300 hover:text-white active:scale-95 transition">
@@ -63,10 +60,10 @@
         <div class="glass-card rounded-2xl p-4 border border-slate-800 shadow-xl flex flex-col gap-3">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 font-mono">Control Panel</span>
-                <span id="pipelineStatus" class="text-[10px] mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Pipeline: Ready</span>
+                <span class="text-[10px] mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Strict Realtime</span>
             </div>
 
-            <!-- Asset Type Selector (Segmented Control) -->
+            <!-- Asset Type Selector -->
             <div class="grid grid-cols-2 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
                 <button id="btnCatSaham" onclick="setAssetCategory('saham')" class="py-2 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-md">
                     Saham IDX
@@ -76,17 +73,17 @@
                 </button>
             </div>
 
-            <!-- Input Box & Actions -->
+            <!-- Manual Input Target Node -->
             <div class="flex gap-2">
                 <div class="relative flex-1">
-                    <input type="text" id="targetTicker" value="BBRI" placeholder="Kode Ticker (cth: BBRI, GOTO)..." class="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white uppercase focus:outline-none focus:border-cyan-500 font-mono tracking-wider transition">
+                    <input type="text" id="targetTicker" value="BBRI" placeholder="Kode Ticker (cth: BBRI, GOTO, BTCUSDT)..." class="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white uppercase focus:outline-none focus:border-cyan-500 font-mono tracking-wider transition">
                 </div>
                 <button onclick="runSingleNodeAnalysis()" class="bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition shadow-lg glow-cyan">
                     <span>ANALYZE</span>
                 </button>
             </div>
 
-            <!-- Screener Trigger Buttons -->
+            <!-- Screener Triggers -->
             <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/60">
                 <button onclick="runScreenerPipeline('saham')" class="bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-emerald-400 border border-emerald-500/30 rounded-xl py-2.5 text-xs font-bold transition flex items-center justify-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
@@ -102,7 +99,7 @@
         <!-- PROGRESS BAR -->
         <div id="loadingBox" class="hidden glass-card rounded-2xl p-4 border border-cyan-500/30 animate-pulse flex flex-col gap-2">
             <div class="flex justify-between text-xs font-mono">
-                <span id="loadingMsg" class="text-cyan-400 font-bold">Mengambil data dari idx.co.id & Yahoo API...</span>
+                <span id="loadingMsg" class="text-cyan-400 font-bold">Menghubungi API Bursa...</span>
                 <span id="loadingPercent" class="text-white">0%</span>
             </div>
             <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
@@ -110,16 +107,16 @@
             </div>
         </div>
 
-        <!-- DASHBOARD DISPLAY AREA -->
+        <!-- DISPLAY AREA -->
         <div id="dashboardView" class="flex flex-col gap-4">
             <div class="text-center text-slate-500 text-xs italic py-10 font-mono">
-                Silakan masukkan ticker saham/crypto lalu tekan ANALYZE atau jalankan SCREENER.
+                Silakan masukkan ticker pilihan atau tekan tombol Screener.
             </div>
         </div>
 
     </main>
 
-    <!-- MODAL SETTINGS (SAFE API KEY STORAGE) -->
+    <!-- SETTINGS MODAL -->
     <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="glass-card bg-slate-900 rounded-2xl p-5 border border-slate-700 max-w-sm w-full flex flex-col gap-4 shadow-2xl">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -127,10 +124,10 @@
                 <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-white">✕</button>
             </div>
             <div class="flex flex-col gap-2">
-                <label class="text-xs font-medium text-slate-300">Gemini AI API Key (Saved in Local Browser Storage)</label>
+                <label class="text-xs font-medium text-slate-300">Gemini AI API Key (Saved Locally in HP)</label>
                 <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono">
                 <p class="text-[10px] text-slate-500 leading-relaxed">
-                    Key tidak di-hardcode dan tidak pernah dikirim ke GitHub. Seluruh analisis kuantitatif tetap berfungsi 100% tanpa API Key.
+                    Key tidak pernah disimpan di server/GitHub. Disimpan murni di peramban lokal HP Anda.
                 </p>
             </div>
             <button onclick="saveSettings()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-xl text-xs transition">
@@ -141,42 +138,47 @@
 
     <!-- ENGINE LOGIC -->
     <script>
-        // CONFIG & STATE
-        let currentAssetCategory = 'saham'; // 'saham' or 'crypto'
+        let currentAssetCategory = 'saham';
         const CONFIG = {
             benchmarkIDX: '^JKSE',
             benchmarkCrypto: 'BTCUSDT',
-            largeCapThresholdIDR: 50e12, // 50 Triliun
+            largeCapThresholdIDR: 50e12,
             maxDER: 2.0
         };
 
-        // PROXY HELPER FOR CORS ISSUES
-        async function fetchWithProxy(targetUrl) {
+        // FETCH PROXY HELPER WITH TIMEOUT
+        async function fetchWithTimeout(targetUrl, timeoutMs = 6000) {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeoutMs);
+
             const proxies = [
                 `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
                 `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
             ];
+
             for (let proxy of proxies) {
                 try {
-                    const res = await fetch(proxy, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+                    const res = await fetch(proxy, { signal: controller.signal });
+                    clearTimeout(id);
                     if (res.ok) {
                         const text = await res.text();
                         try { return JSON.parse(text); } catch (e) { return text; }
                     }
                 } catch (e) { continue; }
             }
+            clearTimeout(id);
             return null;
         }
 
         // =============================================================================
-        // 1. DYNAMIC TICKER PIPELINE (IDX.CO.ID + YFINANCE + BINANCE)
+        // 1. DYNAMIC TICKER PIPELINE (STRICT NO-HARDCODE)
         // =============================================================================
         async function fetchDynamicIDXTickers() {
-            updateLoading("Menghubungi API Resmi idx.co.id...", 10);
+            updateLoading("Memanggil API Resmi idx.co.id (TradingSummary)...", 10);
             let tickers = [];
             
-            // Source 1A: idx.co.id TradingSummary API
-            const summaryData = await fetchWithProxy("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000");
+            // Try Source 1A: TradingSummary
+            const summaryData = await fetchWithTimeout("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000", 5000);
             if (summaryData && summaryData.data) {
                 summaryData.data.forEach(item => {
                     let code = item.StockCode || item.Code;
@@ -184,9 +186,10 @@
                 });
             }
 
-            // Source 1B: Fallback CompanyProfiles idx.co.id
+            // Try Source 1B: CompanyProfiles if Summary fails
             if (tickers.length === 0) {
-                const profileData = await fetchWithProxy("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000");
+                updateLoading("Mencoba Jalur Cadangan idx.co.id (CompanyProfiles)...", 15);
+                const profileData = await fetchWithTimeout("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000", 5000);
                 if (profileData && (profileData.Profiles || profileData.profiles)) {
                     let list = profileData.Profiles || profileData.profiles;
                     list.forEach(p => {
@@ -196,32 +199,38 @@
                 }
             }
 
-            // Fallback emergency top stocks if Cloud API is blocked
-            if (tickers.length === 0) {
-                const emergencyTop = ["BBCA", "BBRI", "BMRI", "BBNI", "TLKM", "ASII", "UNVR", "ICBP", "INDF", "HMSP", "GGRM", "PTBA", "ADRO", "ANTM", "GOTO", "AMMN", "CUAN", "PGEO", "AKRA", "MDKA"];
-                tickers = emergencyTop.map(t => `${t}.JK`);
-            }
-
+            // STRICT NO HARDCODED ARRAY FALLBACK! Return empty/null if fetch fails.
+            if (tickers.length === 0) return null;
             return Array.from(new Set(tickers));
         }
 
         async function fetchDynamicCryptoTickers() {
+            updateLoading("Memanggil REST API Resmi Binance (24hr Ticker)...", 10);
             try {
-                const res = await fetch("https://api.binance.com/api/v3/ticker/24hr");
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                
+                const res = await fetch("https://api.binance.com/api/v3/ticker/24hr", { signal: controller.signal });
+                clearTimeout(timeoutId);
+                
+                if (!res.ok) return null;
                 const data = await res.json();
-                return data
+                
+                const active = data
                     .filter(d => d.symbol.endsWith("USDT") && parseFloat(d.quoteVolume) > 10000000)
                     .map(d => d.symbol)
                     .slice(0, 30);
+                    
+                return active.length > 0 ? active : null;
             } catch (e) {
-                return ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT"];
+                return null; // STRICT NO HARDCODED ARRAY FALLBACK!
             }
         }
 
         async function fetchYahooOHLCV(symbol) {
             const ticker = symbol.endsWith('.JK') || symbol.startsWith('^') ? symbol : `${symbol}.JK`;
             const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2y`;
-            const data = await fetchWithProxy(url);
+            const data = await fetchWithTimeout(url, 6000);
             
             if (!data || !data.chart || !data.chart.result) return null;
             const result = data.chart.result[0];
@@ -248,7 +257,7 @@
         async function fetchYahooMetadata(symbol) {
             const ticker = symbol.endsWith('.JK') ? symbol : `${symbol}.JK`;
             const url = `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${ticker}?modules=assetProfile,summaryDetail,financialData`;
-            const data = await fetchWithProxy(url);
+            const data = await fetchWithTimeout(url, 4000);
             
             let metadata = { marketCap: 0, sector: '', industry: '', der: 0 };
             try {
@@ -265,7 +274,12 @@
             const cleanSym = symbol.replace('/', '').replace('-', '').toUpperCase();
             const url = `https://api.binance.com/api/v3/klines?symbol=${cleanSym}&interval=1d&limit=300`;
             try {
-                const res = await fetch(url);
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timeoutId);
+                
+                if (!res.ok) return null;
                 const data = await res.json();
                 return data.map(d => ({
                     date: new Date(d[0]),
@@ -279,7 +293,7 @@
         }
 
         // =============================================================================
-        // 2. QUANT MATH ENGINE (REPLICATING MAIN.PY EXACT MATH)
+        // 2. QUANT MATH ENGINE
         // =============================================================================
         function calculateRSI(closes, period = 14) {
             let gains = 0, losses = 0;
@@ -340,17 +354,14 @@
             const rsiSeries = calculateRSI(closes, 14);
             const currentRSI = rsiSeries[rsiSeries.length - 1];
 
-            // RSI Percentile 252D
             const rsi252 = rsiSeries.slice(-252);
             const rank = rsi252.filter(v => v < currentRSI).length / rsi252.length;
 
-            // Relative Strength vs Benchmark
             const benchClose = benchDf ? benchDf.map(d => d.close) : closes;
             const benchRet20 = (benchClose[benchClose.length - 1] - benchClose[benchClose.length - 20]) / benchClose[benchClose.length - 20];
             const assetRet20 = (price - closes[closes.length - 20]) / closes[closes.length - 20];
             const relativeStrength20 = ((1 + assetRet20) / (1 + benchRet20 + 1e-9)) - 1;
 
-            // CMF 20D
             let mfSum = 0, volSum = 0;
             for (let i = df.length - 20; i < df.length; i++) {
                 let mfMult = ((df[i].close - df[i].low) - (df[i].high - df[i].close)) / ((df[i].high - df[i].low) || 1e-9);
@@ -359,14 +370,11 @@
             }
             const cmf20 = mfSum / (volSum || 1e-9);
 
-            // RVOL
             const avgVol20 = volumes.slice(-21, -1).reduce((a, b) => a + b, 0) / 20;
             const rvol = volumes[volumes.length - 2] / (avgVol20 || 1e-9);
 
-            // YTD VWAP
             const { vwap, distortion: vwapDistortion } = calculateYTDVWAP(df);
 
-            // Support, Resistance, ATR Risk
             const low20 = Math.min(...lows.slice(-20));
             const high20 = Math.max(...highs.slice(-20));
             const support = low20 >= price ? Math.max(1, price - 1.5 * atr14) : low20;
@@ -376,7 +384,6 @@
             const riskPerShare = Math.max(1, price - stopLoss);
             const rrr = Math.min(5.0, (resistance - price) / riskPerShare);
 
-            // Market Phase
             let fase = "Konsolidasi / Sideways Manifold";
             if (rvol > 1.8 && relativeStrength20 > 0.04 && rank > 0.5) fase = "Siap Pump / Momentum Breakout";
             else if (cmf20 > 0.08 && rank < 0.6) fase = "Sedang Akumulasi / Liquidity Inflow";
@@ -413,7 +420,6 @@
             const tf = extractTelemetry(df, benchDf, isCrypto);
             const meta = isCrypto ? {} : await fetchYahooMetadata(ticker);
 
-            // Scores
             const nMomo = (tf.rank * 0.5) + 0.5;
             const nRS = Math.min(1, Math.max(0, (tf.relativeStrength20 + 0.10) / 0.20));
             const nFlow = Math.min(1, Math.max(0, (tf.cmf20 + 0.2) / 0.4)) * 0.5;
@@ -451,7 +457,7 @@
         }
 
         // =============================================================================
-        // 4. AI GEMINI SYNTHESIZER (SECURE LOCAL STORAGE)
+        // 4. AI GEMINI SYNTHESIZER
         // =============================================================================
         async function generateGeminiAIExecutiveNarrative(nodeData) {
             const apiKey = localStorage.getItem("ZF_GEMINI_KEY") || "";
@@ -515,7 +521,11 @@
 
             if (!res) {
                 hideLoading();
-                document.getElementById('dashboardView').innerHTML = `<div class="glass-card rounded-2xl p-4 text-red-400 font-mono text-xs border border-red-500/30">[ERR] Gagal mengambil node data ticker ${ticker}. Pastikan simbol ticker valid.</div>`;
+                document.getElementById('dashboardView').innerHTML = `
+                    <div class="glass-card rounded-2xl p-5 border border-red-500/50 text-red-400 font-mono text-xs flex flex-col gap-2">
+                        <b class="text-sm">⚠️ DATA TIME OUT / OHLCV ERROR</b>
+                        <span>Gagal mengambil riwayat harga untuk ticker <b>${ticker}</b>. Pastikan simbol ticker benar atau coba beberapa saat lagi.</span>
+                    </div>`;
                 return;
             }
 
@@ -597,11 +607,31 @@
 
         async function runScreenerPipeline(type) {
             const isCrypto = type === 'crypto';
-            updateLoading(`Memuat daftar emiten dinamis dari bursa...`, 15);
+            updateLoading(`Memanggil API daftar emiten dinamis...`, 15);
 
+            // FETCH TICKER POOL (NO HARDCODED FALLBACK)
             const tickerPool = isCrypto ? await fetchDynamicCryptoTickers() : await fetchDynamicIDXTickers();
-            const benchTicker = isCrypto ? CONFIG.benchmarkCrypto : CONFIG.benchmarkIDX;
             
+            // IF FETCH FAILS -> NOTIFY USER CLEARLY (NO HARDCODE ARRAY!)
+            if (!tickerPool || tickerPool.length === 0) {
+                hideLoading();
+                document.getElementById('dashboardView').innerHTML = `
+                    <div class="glass-card rounded-2xl p-5 border border-amber-500/50 text-amber-300 font-mono text-xs flex flex-col gap-3">
+                        <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span>DATA BURSA TIME OUT / UNREACHABLE</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Gagal mengambil daftar emiten otomatis dari API ${isCrypto ? 'Binance' : 'idx.co.id'}. Server bursa sedang lambat atau memblokir CORS Proxy.
+                        </p>
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-cyan-400 font-bold">
+                            💡 SOLUSI: Silakan gunakan kolom input manual <b>Target Ticker</b> di atas untuk menganalisis aset secara langsung satu per satu.
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            const benchTicker = isCrypto ? CONFIG.benchmarkCrypto : CONFIG.benchmarkIDX;
             updateLoading(`Memuat benchmark pasar (${benchTicker})...`, 25);
             const benchDf = isCrypto ? await fetchBinanceOHLCV(benchTicker) : await fetchYahooOHLCV(benchTicker);
             const regimeInfo = detectRegime(benchDf);
