@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZF-CORE V28.0 // FIXED QUANT & TELEMETRY ENGINE</title>
+    <title>ZF-CORE V30.0 // ENTERPRISE QUANT ENGINE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -38,8 +38,6 @@
         .m3-card { background: #1B1B21; border: 1px solid rgba(255, 255, 255, 0.05); }
         .m3-card-interactive { background: #1B1B21; border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.2s cubic-bezier(0,0,0.2,1); }
         .m3-card-interactive:active { transform: scale(0.98); background: #26262C; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col pb-12 selection:bg-mdPrimary selection:text-mdOnPrimary">
@@ -52,12 +50,12 @@
             </div>
             <div>
                 <h1 class="text-sm font-extrabold tracking-tight text-white flex items-center gap-2">
-                    ZF-CORE <span class="bg-mdPrimary text-mdOnPrimary text-[10px] px-2 py-0.5 rounded-full font-bold font-mono">v28.0 FIXED</span>
+                    ZF-CORE <span class="bg-mdPrimary text-mdOnPrimary text-[10px] px-2 py-0.5 rounded-full font-bold font-mono">v30.0</span>
                 </h1>
                 <p class="text-[11px] text-slate-400 font-medium">Enterprise Quant Engine</p>
             </div>
         </div>
-        <button onclick="toggleSettingsModal()" class="w-10 h-10 rounded-2xl bg-mdSurfaceHigh border border-mdOutline/30 flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition">
+        <button onclick="UIController.toggleSettingsModal()" class="w-10 h-10 rounded-2xl bg-mdSurfaceHigh border border-mdOutline/30 flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
     </header>
@@ -65,40 +63,37 @@
     <!-- MAIN CONTAINER -->
     <main class="flex-1 max-w-3xl w-full mx-auto p-4 flex flex-col gap-5">
 
-        <!-- CONTROL PANEL CONTAINER -->
+        <!-- CONTROL PANEL -->
         <div class="m3-card rounded-3xl p-5 flex flex-col gap-4 shadow-lg">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-bold uppercase tracking-wider text-mdPrimary font-mono">Control Center</span>
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-mdSurfaceHigh text-slate-300">Async Concurrency: Active</span>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-mdSurfaceHigh text-slate-300">Mobile Optimized Engine</span>
             </div>
 
-            <!-- Segmented Category Switcher -->
             <div class="grid grid-cols-2 p-1.5 bg-mdSurfaceHigh rounded-2xl border border-mdOutline/20 gap-1">
-                <button id="btnCatSaham" onclick="setAssetCategory('saham')" class="py-2.5 rounded-xl text-xs font-bold transition-all bg-mdPrimary text-mdOnPrimary shadow-md">
+                <button id="btnCatSaham" onclick="UIController.setAssetCategory('saham')" class="py-2.5 rounded-xl text-xs font-bold transition-all bg-mdPrimary text-mdOnPrimary shadow-md">
                     Saham IDX
                 </button>
-                <button id="btnCatCrypto" onclick="setAssetCategory('crypto')" class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
+                <button id="btnCatCrypto" onclick="UIController.setAssetCategory('crypto')" class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
                     Crypto (Binance)
                 </button>
             </div>
 
-            <!-- Manual Input Target Node -->
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
                     <input type="text" id="targetTicker" value="BBRI" placeholder="Ticker (cth: BBRI, GOTO, BTCUSDT)..." class="w-full bg-mdSurfaceHigh border border-mdOutline/30 rounded-2xl px-4 py-3 text-sm font-extrabold text-white uppercase focus:outline-none focus:border-mdPrimary font-mono tracking-wider transition">
                 </div>
-                <button onclick="runSingleNodeAnalysis()" class="bg-mdPrimary hover:bg-blue-300 active:scale-95 text-mdOnPrimary font-extrabold px-6 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 transition shadow-md">
+                <button onclick="AppCore.runSingleNodeAnalysis()" class="bg-mdPrimary hover:bg-blue-300 active:scale-95 text-mdOnPrimary font-extrabold px-6 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 transition shadow-md">
                     <span>ANALYZE</span>
                 </button>
             </div>
 
-            <!-- Screener Trigger Actions -->
             <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-mdOutline/20">
-                <button onclick="runScreenerPipeline('saham')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdSuccess border border-mdSuccess/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
+                <button onclick="AppCore.runScreenerPipeline('saham')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdSuccess border border-mdSuccess/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
-                    Fast Screener IDX
+                    Screener IDX
                 </button>
-                <button onclick="runScreenerPipeline('crypto')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdWarning border border-mdWarning/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
+                <button onclick="AppCore.runScreenerPipeline('crypto')" class="bg-mdSurfaceHigh hover:bg-slate-800 active:scale-95 text-mdWarning border border-mdWarning/30 rounded-2xl py-3 text-xs font-bold transition flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     Screener Crypto
                 </button>
@@ -119,7 +114,7 @@
         <!-- DISPLAY DASHBOARD -->
         <div id="dashboardView" class="flex flex-col gap-4">
             <div class="text-center text-slate-500 text-xs italic py-12 font-medium">
-                Silakan pilih kategori bursa lalu jalankan Screener atau analisis Ticker secara langsung.
+                Pilih kategori bursa lalu tekan tombol Screener atau ketik Ticker pilihan Anda.
             </div>
         </div>
 
@@ -130,16 +125,16 @@
         <div class="m3-card bg-mdSurfaceContainer rounded-3xl p-6 border border-mdOutline/30 max-w-sm w-full flex flex-col gap-5 shadow-2xl">
             <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3">
                 <h3 class="text-sm font-bold text-white font-mono">CONFIG & SECURITY</h3>
-                <button onclick="toggleSettingsModal()" class="w-8 h-8 rounded-full bg-mdSurfaceHigh flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+                <button onclick="UIController.toggleSettingsModal()" class="w-8 h-8 rounded-full bg-mdSurfaceHigh flex items-center justify-center text-slate-400 hover:text-white">✕</button>
             </div>
             <div class="flex flex-col gap-2">
                 <label class="text-xs font-semibold text-slate-300">Gemini AI API Key (Disimpan Lokal di HP)</label>
                 <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="bg-mdSurfaceHigh border border-mdOutline/30 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-mdPrimary font-mono">
                 <p class="text-[11px] text-slate-400 leading-relaxed mt-1">
-                    Key tidak di-hardcode. Tersimpan privat di peramban HP Anda.
+                    Key tersimpan privat di peramban HP Anda.
                 </p>
             </div>
-            <button onclick="saveSettings()" class="w-full bg-mdPrimary text-mdOnPrimary font-extrabold py-3 rounded-2xl text-xs transition">
+            <button onclick="UIController.saveSettings()" class="w-full bg-mdPrimary text-mdOnPrimary font-extrabold py-3 rounded-2xl text-xs transition">
                 Simpan Konfigurasi
             </button>
         </div>
@@ -147,634 +142,1041 @@
 
     <!-- ENGINE LOGIC -->
     <script>
-        let currentAssetCategory = 'saham';
+        // ==========================================
+        // 1. TERPUSAT: CONFIGURATION & CONSTANTS
+        // ==========================================
         const CONFIG = {
-            benchmarkIDX: '^JKSE',
-            benchmarkCrypto: 'BTCUSDT',
-            largeCapThresholdIDR: 50e12,
-            maxDER: 2.0
+            BENCHMARK: {
+                idx: '^JKSE',
+                crypto: 'BTCUSDT'
+            },
+            TIMEOUTS: {
+                ohlcTimeoutMs: 10000,
+                metaTimeoutMs: 3500,
+                apiTimeoutMs: 6000
+            },
+            LIMITS: {
+                maxCacheItems: 80,
+                concurrencyPool: 8,
+                cryptoLiquidityLimit: 35,
+                maxHistoricalCandles: 250
+            },
+            PAGINATION: {
+                screenerPageSize: 12
+            },
+            THRESHOLDS: {
+                largeCapThresholdIDR: 50e12,
+                maxDER: 2.0,
+                rsiOverbought: 70,
+                rsiOversold: 30,
+                highVolatilityAtrPercent: 0.07,
+                volatilitySigmoidSlope: 35,
+                minDataLength: 20
+            },
+            WEIGHTS: {
+                momWeight: 0.35,
+                rsWeight: 0.25,
+                flowWeight: 0.25,
+                rrrWeight: 0.15,
+                rsiPercentileWeight: 0.40,
+                trendWeight: 0.60,
+                rs20Weight: 0.40,
+                rs60Weight: 0.30,
+                rs120Weight: 0.20,
+                rs250Weight: 0.10
+            },
+            TTL: {
+                standardCache: 15 * 60 * 1000,
+                metadataCache: 24 * 60 * 60 * 1000,
+                benchmarkCache: 5 * 60 * 1000
+            },
+            cfWorkerProxy: ''
         };
 
-        // FIX #13: AbortController dibuat di dalam iterasi setiap proxy agar retry proxy 2 tidak ikut ter-abort
-        async function fetchWithTimeout(targetUrl, timeoutMs = 6000) {
-            const proxies = [
-                `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
-            ];
+        const Security = {
+            escapeHTML(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            },
+            isValidTicker(ticker) {
+                return /^[A-Z0-9\^.-]{2,15}$/i.test(ticker);
+            }
+        };
 
-            for (let proxy of proxies) {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), timeoutMs);
+        // ==========================================
+        // 2. STORAGE MODULE (ISOLATED ZF_CACHE PURGING)
+        // ==========================================
+        const StorageModule = {
+            cleanupCacheStorage() {
                 try {
-                    const res = await fetch(proxy, { signal: controller.signal });
+                    const keys = [];
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && k.startsWith("ZF_CACHE_")) keys.push(k);
+                    }
+                    if (keys.length >= CONFIG.LIMITS.maxCacheItems) {
+                        const items = keys.map(k => {
+                            try { return { key: k, ts: JSON.parse(localStorage.getItem(k)).timestamp || 0 }; }
+                            catch(e) { return { key: k, ts: 0 }; }
+                        }).sort((a, b) => a.ts - b.ts);
+
+                        const deleteCount = Math.ceil(CONFIG.LIMITS.maxCacheItems * 0.25);
+                        for (let i = 0; i < deleteCount; i++) {
+                            localStorage.removeItem(items[i].key);
+                        }
+                    }
+                } catch(e) {}
+            },
+            set(key, data, customTTL = CONFIG.TTL.standardCache) {
+                try {
+                    this.cleanupCacheStorage();
+                    localStorage.setItem(`ZF_CACHE_${key}`, JSON.stringify({
+                        timestamp: Date.now(),
+                        ttl: customTTL,
+                        data: data
+                    }));
+                } catch(e) {
+                    try {
+                        const keysToRemove = [];
+                        for (let i = 0; i < localStorage.length; i++) {
+                            const k = localStorage.key(i);
+                            if (k && k.startsWith("ZF_CACHE_")) keysToRemove.push(k);
+                        }
+                        keysToRemove.forEach(k => localStorage.removeItem(k));
+                        localStorage.setItem(`ZF_CACHE_${key}`, JSON.stringify({ timestamp: Date.now(), ttl: customTTL, data }));
+                    } catch(err) {
+                        console.warn("[Storage] Quota exhausted", err);
+                    }
+                }
+            },
+            get(key) {
+                try {
+                    const itemStr = localStorage.getItem(`ZF_CACHE_${key}`);
+                    if (!itemStr) return null;
+                    const item = JSON.parse(itemStr);
+                    const ttl = item.ttl || CONFIG.TTL.standardCache;
+                    if (Date.now() - item.timestamp > ttl) {
+                        localStorage.removeItem(`ZF_CACHE_${key}`);
+                        return null;
+                    }
+                    return item.data;
+                } catch(e) { return null; }
+            }
+        };
+
+        // ==========================================
+        // 3. NETWORK MODULE & WORKER POOL
+        // ==========================================
+        const NetworkModule = {
+            getCanonicalUrlKey(urlStr) {
+                try {
+                    const url = new URL(urlStr);
+                    url.searchParams.sort();
+                    return url.toString().replace(/\/$/, "");
+                } catch (e) {
+                    return urlStr.trim();
+                }
+            },
+
+            async fetchWithTimeout(targetUrl, timeoutMs = CONFIG.TIMEOUTS.ohlcTimeoutMs) {
+                const canonicalKey = this.getCanonicalUrlKey(targetUrl);
+                const cached = StorageModule.get(canonicalKey);
+                if (cached) return cached;
+
+                const proxies = [];
+                if (CONFIG.cfWorkerProxy) proxies.push(`${CONFIG.cfWorkerProxy}?url=${encodeURIComponent(targetUrl)}`);
+                proxies.push(
+                    `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+                    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+                );
+
+                for (let proxy of proxies) {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), timeoutMs);
+                    try {
+                        const res = await fetch(proxy, { signal: controller.signal });
+                        if (res.status === 429) throw new Error("HTTP_429_RATE_LIMIT");
+                        if (res.status === 403 || res.status === 401) throw new Error("HTTP_403_FORBIDDEN");
+                        if (res.status === 404) throw new Error("HTTP_404_NOT_FOUND");
+                        if (res.ok) {
+                            const text = await res.text();
+                            let parsed;
+                            try { parsed = JSON.parse(text); } catch (e) { parsed = text; }
+                            StorageModule.set(canonicalKey, parsed);
+                            return parsed;
+                        }
+                    } catch (e) {
+                        if (e.message && e.message.startsWith("HTTP_")) throw e;
+                        continue;
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+                throw new Error("PROXY_NETWORK_ERROR");
+            },
+
+            async fetchBinanceWithRetry(url, retries = 3, delayMs = 400) {
+                for (let i = 0; i < retries; i++) {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), CONFIG.TIMEOUTS.apiTimeoutMs);
+                    try {
+                        const res = await fetch(url, { signal: controller.signal });
+                        if (res.ok) return await res.json();
+                    } catch (e) {
+                        if (i === retries - 1) return null;
+                        await new Promise(r => setTimeout(r, delayMs * Math.pow(2, i)));
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+                return null;
+            },
+
+            async runConcurrentPool(items, workerFn, concurrency = CONFIG.LIMITS.concurrencyPool, onProgress = null) {
+                const results = new Array(items.length);
+                let index = 0;
+                let completed = 0;
+
+                const workers = Array(Math.min(concurrency, items.length)).fill(null).map(async () => {
+                    while (index < items.length) {
+                        const currentIndex = index++;
+                        const item = items[currentIndex];
+                        try {
+                            const res = await workerFn(item);
+                            results[currentIndex] = res;
+                        } catch (e) {
+                            results[currentIndex] = null;
+                        }
+                        completed++;
+                        if (onProgress) onProgress(completed, items.length);
+                    }
+                });
+
+                await Promise.all(workers);
+                return results.filter(Boolean);
+            }
+        };
+
+        // ==========================================
+        // 4. DATA PROVIDER (DINAMIS MURNI VIA YFINANCE SEARCH & DISCOVERY)
+        // ==========================================
+        const DataProvider = {
+            async fetchDynamicIDXTickers() {
+                UIController.updateLoading("Menemukan emiten aktif IDX secara dinamis...", 10);
+                try {
+                    const searchUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=IDX&quotesCount=45&newsCount=0`;
+                    const res = await NetworkModule.fetchWithTimeout(searchUrl, CONFIG.TIMEOUTS.apiTimeoutMs);
+                    
+                    let tickers = [];
+                    if (res && res.quotes && Array.isArray(res.quotes)) {
+                        res.quotes.forEach(q => {
+                            if (q.symbol && q.symbol.endsWith('.JK') && q.symbol.length === 8) {
+                                tickers.push(q.symbol);
+                            }
+                        });
+                    }
+
+                    if (tickers.length < 10) {
+                        const alphaQuery = `https://query1.finance.yahoo.com/v1/finance/search?q=.JK&quotesCount=50&newsCount=0`;
+                        const resAlpha = await NetworkModule.fetchWithTimeout(alphaQuery, CONFIG.TIMEOUTS.apiTimeoutMs);
+                        if (resAlpha && resAlpha.quotes) {
+                            resAlpha.quotes.forEach(q => {
+                                if (q.symbol && q.symbol.endsWith('.JK') && q.symbol.length === 8) {
+                                    tickers.push(q.symbol);
+                                }
+                            });
+                        }
+                    }
+
+                    const uniqueTickers = Array.from(new Set(tickers));
+                    if (uniqueTickers.length > 0) return uniqueTickers;
+
+                    throw new Error("DYNAMIC_IDX_DISCOVERY_EMPTY");
+                } catch (e) {
+                    console.warn("[IDX Discovery Warning] Menggunakan fallback pencarian direktori chart.");
+                    return null;
+                }
+            },
+
+            async fetchDynamicCryptoTickers() {
+                UIController.updateLoading("Memanggil API Binance (Filter Likuiditas)...", 10);
+                try {
+                    const [infoData, tickerData] = await Promise.all([
+                        NetworkModule.fetchBinanceWithRetry("https://api.binance.com/api/v3/exchangeInfo"),
+                        NetworkModule.fetchBinanceWithRetry("https://api.binance.com/api/v3/ticker/24hr")
+                    ]);
+
+                    if (!infoData || !tickerData) return null;
+
+                    const validSpotSymbols = new Set(
+                        infoData.symbols
+                            .filter(s => s.quoteAsset === 'USDT' && s.status === 'TRADING' && s.isSpotTradingAllowed)
+                            .map(s => s.symbol)
+                    );
+
+                    const filtered = [];
+                    for (let i = 0; i < tickerData.length; i++) {
+                        if (validSpotSymbols.has(tickerData[i].symbol)) {
+                            filtered.push({
+                                symbol: tickerData[i].symbol,
+                                vol: parseFloat(tickerData[i].quoteVolume)
+                            });
+                        }
+                    }
+
+                    filtered.sort((a, b) => b.vol - a.vol);
+                    return filtered.slice(0, CONFIG.LIMITS.cryptoLiquidityLimit).map(t => t.symbol);
+                } catch (e) { return null; }
+            },
+
+            async fetchYahooOHLCV(symbol) {
+                const ticker = symbol.endsWith('.JK') || symbol.startsWith('^') ? symbol : `${symbol}.JK`;
+                const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2y`;
+                
+                try {
+                    const data = await NetworkModule.fetchWithTimeout(url, CONFIG.TIMEOUTS.ohlcTimeoutMs);
+                    
+                    if (!data) throw new Error("EMPTY_RESPONSE");
+                    if (data.chart && data.chart.error) {
+                        throw new Error(`YAHOO_API_ERROR: ${data.chart.error.description || data.chart.error.code}`);
+                    }
+                    if (!data.chart || !Array.isArray(data.chart.result) || data.chart.result.length === 0) {
+                        throw new Error("INVALID_YAHOO_RESPONSE_FORMAT");
+                    }
+
+                    const result = data.chart.result[0];
+                    const timestamps = result.timestamp;
+                    const quote = result.indicators?.quote?.[0];
+
+                    if (!timestamps || !quote || !Array.isArray(timestamps) || timestamps.length === 0) {
+                        throw new Error("NO_PRICE_DATA_AVAILABLE");
+                    }
+
+                    let df = [];
+                    for (let i = 0; i < timestamps.length; i++) {
+                        if (quote.close[i] !== null && quote.close[i] !== undefined && quote.close[i] > 0) {
+                            const d = new Date(timestamps[i] * 1000);
+                            df.push({
+                                date: d,
+                                dateKey: d.toISOString().split('T')[0],
+                                open: quote.open[i] || quote.close[i],
+                                high: quote.high[i] || quote.close[i],
+                                low: quote.low[i] || quote.close[i],
+                                close: quote.close[i],
+                                volume: quote.volume[i] || 0
+                            });
+                        }
+                    }
+
+                    if (df.length < CONFIG.THRESHOLDS.minDataLength) {
+                        throw new Error("INSUFFICIENT_HISTORICAL_DATA");
+                    }
+
+                    if (df.length > CONFIG.LIMITS.maxHistoricalCandles) {
+                        df = df.slice(-CONFIG.LIMITS.maxHistoricalCandles);
+                    }
+
+                    return df;
+                } catch (err) {
+                    console.warn(`[Yahoo Data Error] Ticker: ${symbol} - ${err.message}`);
+                    return null;
+                }
+            },
+
+            async fetchBinanceOHLCV(symbol) {
+                const cleanSym = symbol.replace('/', '').replace('-', '').toUpperCase();
+                const url = `https://api.binance.com/api/v3/klines?symbol=${cleanSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`;
+                const data = await NetworkModule.fetchBinanceWithRetry(url, 3, 300);
+                if (!data || !Array.isArray(data)) return null;
+
+                return data.map(d => {
+                    const dt = new Date(d[0]);
+                    return {
+                        date: dt,
+                        dateKey: dt.toISOString().split('T')[0],
+                        open: parseFloat(d[1]),
+                        high: parseFloat(d[2]),
+                        low: parseFloat(d[3]),
+                        close: parseFloat(d[4]),
+                        volume: parseFloat(d[5])
+                    };
+                });
+            },
+
+            async fetchYahooMetadata(symbol) {
+                const ticker = symbol.endsWith('.JK') ? symbol : `${symbol}.JK`;
+                const cacheKey = `META_${ticker}`;
+                const cached = StorageModule.get(cacheKey);
+                if (cached) return cached;
+
+                const url = `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${ticker}?modules=assetProfile,summaryDetail,financialData`;
+                try {
+                    const data = await NetworkModule.fetchWithTimeout(url, CONFIG.TIMEOUTS.metaTimeoutMs);
+                    let metadata = { marketCap: 0, sector: '', industry: '', der: 0 };
+                    
+                    if (data && data.quoteSummary && Array.isArray(data.quoteSummary.result) && data.quoteSummary.result.length > 0) {
+                        const res = data.quoteSummary.result[0];
+                        metadata.marketCap = res.summaryDetail?.marketCap?.raw || res.financialData?.marketCap?.raw || 0;
+                        metadata.sector = (res.assetProfile?.sector || '').toLowerCase();
+                        metadata.industry = (res.assetProfile?.industry || '').toLowerCase();
+                        metadata.der = res.financialData?.debtToEquity?.raw ? (res.financialData.debtToEquity.raw / 100) : 0;
+                    }
+
+                    StorageModule.set(cacheKey, metadata, CONFIG.TTL.metadataCache);
+                    return metadata;
+                } catch (e) {
+                    return { marketCap: 0, sector: '', industry: '', der: 0 };
+                }
+            }
+        };
+
+        // ==========================================
+        // 5. QUANT ENGINE & WILDER'S ATR
+        // ==========================================
+        const QuantEngine = {
+            calculateWilderATR(df, period = 14) {
+                const n = df.length;
+                if (n < period + 1) return 1.0;
+
+                let trSum = 0;
+                for (let i = 1; i <= period; i++) {
+                    const prevClose = df[i - 1].close;
+                    const tr = Math.max(
+                        df[i].high - df[i].low,
+                        Math.abs(df[i].high - prevClose),
+                        Math.abs(df[i].low - prevClose)
+                    );
+                    trSum += tr;
+                }
+
+                let atr = trSum / period;
+
+                for (let i = period + 1; i < n; i++) {
+                    const prevClose = df[i - 1].close;
+                    const tr = Math.max(
+                        df[i].high - df[i].low,
+                        Math.abs(df[i].high - prevClose),
+                        Math.abs(df[i].low - prevClose)
+                    );
+                    atr = (atr * (period - 1) + tr) / period;
+                }
+
+                return atr;
+            },
+
+            calculateRSIOptimized(df, period = 14) {
+                const n = df.length;
+                if (n <= period) return [];
+                const rsiSeries = [];
+                let gains = 0, losses = 0;
+
+                for (let i = 1; i <= period; i++) {
+                    const diff = df[i].close - df[i - 1].close;
+                    if (diff >= 0) gains += diff; else losses -= diff;
+                }
+                let avgGain = gains / period;
+                let avgLoss = losses / period;
+                rsiSeries.push(100 - (100 / (1 + (avgGain / (avgLoss || 1e-9)))));
+
+                for (let i = period + 1; i < n; i++) {
+                    const diff = df[i].close - df[i - 1].close;
+                    avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+                    avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+                    rsiSeries.push(100 - (100 / (1 + (avgGain / (avgLoss || 1e-9)))));
+                }
+                return rsiSeries;
+            },
+
+            calculateAnchoredVWAP(df) {
+                if (!df || df.length === 0) return { vwap: 0, distortion: 0 };
+                const currentYear = df[df.length - 1].date.getFullYear();
+                let priceVolSum = 0, volSum = 0;
+
+                for (let i = 0; i < df.length; i++) {
+                    if (df[i].date.getFullYear() === currentYear) {
+                        const typical = (df[i].high + df[i].low + df[i].close) / 3.0;
+                        priceVolSum += typical * df[i].volume;
+                        volSum += df[i].volume;
+                    }
+                }
+
+                const currPrice = df[df.length - 1].close;
+                if (volSum <= 0) return { vwap: currPrice, distortion: 0 };
+                const vwap = priceVolSum / volSum;
+                const distortion = vwap > 0 ? (currPrice - vwap) / vwap : 0;
+                return { vwap, distortion };
+            },
+
+            extractTelemetryOptimized(df, benchDf, isCrypto) {
+                const n = df.length;
+                if (n < CONFIG.THRESHOLDS.minDataLength) return null;
+
+                const latest = df[n - 1];
+                const price = latest.close;
+
+                let sumClose200 = 0, count200 = 0;
+                let sumClose20 = 0;
+                let minLow20 = Infinity, maxHigh20 = -Infinity;
+                let sumVol20 = 0;
+                let mfSum = 0, volSumCMF = 0;
+
+                const start200 = Math.max(0, n - 200);
+                const start20 = Math.max(0, n - 20);
+
+                for (let i = start200; i < n; i++) {
+                    const d = df[i];
+                    sumClose200 += d.close;
+                    count200++;
+
+                    if (i >= start20) {
+                        sumClose20 += d.close;
+                        if (d.low < minLow20) minLow20 = d.low;
+                        if (d.high > maxHigh20) maxHigh20 = d.high;
+
+                        if (i < n - 1) sumVol20 += d.volume;
+
+                        const range = d.high - d.low;
+                        if (range > 0) {
+                            const mfMult = ((d.close - d.low) - (d.high - d.close)) / range;
+                            mfSum += mfMult * d.volume;
+                            volSumCMF += d.volume;
+                        }
+                    }
+                }
+
+                const atr14 = this.calculateWilderATR(df, 14);
+
+                const rsiSeries = this.calculateRSIOptimized(df, 14);
+                const currentRSI = rsiSeries.length > 0 ? rsiSeries[rsiSeries.length - 1] : 50;
+                const sample = rsiSeries.slice(-Math.min(252, rsiSeries.length));
+                const rsiPercentile = sample.length > 0 ? (sample.filter(v => v < currentRSI).length / sample.length) * 100 : 50;
+
+                let relRetScore = 0;
+                let benchmarkActive = false;
+
+                if (benchDf && Array.isArray(benchDf) && benchDf.length >= 21) {
+                    benchmarkActive = true;
+                    const benchMap = new Map();
+                    benchDf.forEach(b => benchMap.set(b.dateKey, b.close));
+
+                    const getAlignedReturn = (lookbackDays) => {
+                        const targetIdx = Math.max(0, n - 1 - lookbackDays);
+                        const assetStart = df[targetIdx].close;
+                        const startDateKey = df[targetIdx].dateKey;
+
+                        let benchStart = benchMap.get(startDateKey);
+                        if (!benchStart) {
+                            const bTarget = Math.max(0, benchDf.length - 1 - lookbackDays);
+                            benchStart = benchDf[bTarget].close;
+                        }
+
+                        const benchLatest = benchDf[benchDf.length - 1].close;
+                        const aRet = (price - assetStart) / assetStart;
+                        const bRet = (benchLatest - benchStart) / benchStart;
+                        return aRet - bRet; 
+                    };
+
+                    const alpha20 = getAlignedReturn(20);
+                    const alpha60 = getAlignedReturn(60);
+                    const alpha120 = getAlignedReturn(120);
+                    const alpha250 = getAlignedReturn(250);
+
+                    relRetScore = (alpha20 * CONFIG.WEIGHTS.rs20Weight) + 
+                                  (alpha60 * CONFIG.WEIGHTS.rs60Weight) + 
+                                  (alpha120 * CONFIG.WEIGHTS.rs120Weight) + 
+                                  (alpha250 * CONFIG.WEIGHTS.rs250Weight);
+                }
+
+                const cmf20 = volSumCMF > 0 ? mfSum / volSumCMF : 0;
+                const avgVol20 = sumVol20 / 19;
+                const currentLiveVolume = df[n - 1].volume;
+                const rvol = avgVol20 > 0 ? currentLiveVolume / avgVol20 : 1;
+
+                const { vwap, distortion: vwapDistortion } = this.calculateAnchoredVWAP(df);
+
+                const support = Math.min(minLow20, price - 0.5 * atr14);
+                const resistance = Math.max(maxHigh20, price + 0.5 * atr14);
+                
+                const stopLoss = Math.max(support - (0.5 * atr14), price - (2.0 * atr14));
+                const rewardDist = Math.max(0.5 * atr14, resistance - price);
+                const riskDist = Math.max(0.2 * atr14, price - stopLoss);
+                const rrr = Math.min(5.0, Math.max(0.1, rewardDist / riskDist));
+
+                const sma200 = count200 >= 200 ? sumClose200 / 200 : null;
+
+                let fase = "Konsolidasi / Sideways Manifold";
+                if (sma200 && price > sma200 * 1.35 && currentRSI > CONFIG.THRESHOLDS.rsiOverbought) fase = "Overbought / Extended Trend";
+                else if (rvol > 1.8 && relRetScore > 0.04 && rsiPercentile > 50) fase = "Siap Pump / Momentum Breakout";
+                else if (cmf20 > 0.08 && rsiPercentile < 60) fase = "Sedang Akumulasi / Liquidity Inflow";
+                else if (sma200 && price > sma200) fase = "Uptrend Strong / Macro Expansion";
+                else if (cmf20 < -0.05) fase = "Distribusi / Macro Contraction";
+
+                const currency = isCrypto ? "$" : "Rp ";
+                return {
+                    price, atr14, currentRSI, rsiPercentile, relRetScore, cmf20, rvol, vwapDistortion, support, resistance, stopLoss, rrr, riskDist, fase, dataLength: n, benchmarkActive,
+                    telemetriRingkas: `RSI: ${currentRSI.toFixed(1)} (${rsiPercentile.toFixed(0)}%) | Alpha: ${benchmarkActive ? (relRetScore * 100).toFixed(1) + '%' : 'OFF'} | CMF: ${cmf20.toFixed(2)}`,
+                    manajemenRisiko: `SL: ${currency}${stopLoss.toLocaleString(undefined,{maximumFractionDigits:2})} | Risk: ${currency}${riskDist.toLocaleString(undefined,{maximumFractionDigits:2})} (RRR 1:${rrr.toFixed(1)})`
+                };
+            },
+
+            detectRegime(benchDf) {
+                if (!benchDf || !Array.isArray(benchDf) || benchDf.length < 50) {
+                    return { regime: "BENCHMARK_UNAVAILABLE", volatility: "UNKNOWN", rsi: 50, trend: "NEUTRAL" };
+                }
+
+                const n = benchDf.length;
+                const curr = benchDf[n - 1].close;
+
+                const rsiSeries = this.calculateRSIOptimized(benchDf, 14);
+                const benchRSI = rsiSeries.length > 0 ? rsiSeries[rsiSeries.length - 1] : 50;
+                const benchATR = this.calculateWilderATR(benchDf, 14);
+                const benchVolPercent = curr > 0 ? benchATR / curr : 0;
+
+                let sum200 = 0, count200 = 0, sum50 = 0, count50 = 0;
+                for (let i = Math.max(0, n - 200); i < n; i++) {
+                    sum200 += benchDf[i].close;
+                    count200++;
+                    if (i >= n - 50) {
+                        sum50 += benchDf[i].close;
+                        count50++;
+                    }
+                }
+                const sma200 = count200 >= 200 ? sum200 / 200 : null;
+                const sma50 = count50 >= 50 ? sum50 / 50 : curr;
+
+                const isBullish = sma200 ? (curr > sma200 && sma50 > sma200) : (curr > sma50);
+                const ret20 = (curr - benchDf[Math.max(0, n - 20)].close) / benchDf[Math.max(0, n - 20)].close;
+
+                let regime = "NEUTRAL_SIDEWAYS";
+                if (isBullish) {
+                    if (benchRSI > CONFIG.THRESHOLDS.rsiOverbought) regime = "BULLISH_OVEREXTENDED";
+                    else if (ret20 > 0.04) regime = "BULLISH_EXPANSION";
+                    else regime = "WEAK_BULL_RECOVERY";
+                } else {
+                    if (benchRSI < CONFIG.THRESHOLDS.rsiOversold) regime = "BEARISH_CAPITULATION";
+                    else if (ret20 < -0.04) regime = "BEARISH_CONTRACTION";
+                    else regime = "CORRECTION_PULLBACK";
+                }
+
+                const volLabel = benchVolPercent > CONFIG.THRESHOLDS.highVolatilityAtrPercent ? "HIGH_VOLATILITY" : "NORMAL_VOLATILITY";
+                return { regime, volatility: volLabel, rsi: benchRSI, trend: isBullish ? "UPTREND" : "DOWNTREND" };
+            }
+        };
+
+        // ==========================================
+        // 6. QUANT SCORING ENGINE
+        // ==========================================
+        const QuantScoringEngine = {
+            async processFullAssetNode(ticker, benchDf, isCrypto, skipMetadata = false) {
+                const df = isCrypto ? await DataProvider.fetchBinanceOHLCV(ticker) : await DataProvider.fetchYahooOHLCV(ticker);
+                if (!df || df.length < CONFIG.THRESHOLDS.minDataLength) return null;
+
+                const tf = QuantEngine.extractTelemetryOptimized(df, benchDf, isCrypto);
+                if (!tf) return null;
+
+                const meta = (isCrypto || skipMetadata) ? { marketCap: 0, sector: '', industry: '', der: 0 } : await DataProvider.fetchYahooMetadata(ticker);
+
+                const sma20 = df.slice(-20).reduce((a, b) => a + b.close, 0) / 20;
+                const isBullishTrend = tf.price > sma20;
+                const nMomo = ((tf.rsiPercentile / 100) * CONFIG.WEIGHTS.rsiPercentileWeight) + (isBullishTrend ? CONFIG.WEIGHTS.trendWeight : 0.2);
+
+                const nRS = tf.benchmarkActive ? Math.min(1, Math.max(0, (tf.relRetScore + 0.15) / 0.30)) : 0.5;
+                const nFlow = Math.min(1, Math.max(0, (tf.cmf20 + 0.2) / 0.4));
+                const nRRR = Math.min(1, Math.max(0, tf.rrr / 5.0));
+
+                const atrPercent = tf.atr14 / tf.price;
+                const volPenalty = 1.0 / (1.0 + Math.exp(CONFIG.THRESHOLDS.volatilitySigmoidSlope * (atrPercent - CONFIG.THRESHOLDS.highVolatilityAtrPercent)));
+                const confidenceFactor = Math.min(1.0, tf.dataLength / 250);
+
+                let quantScore = Math.round((((nMomo * CONFIG.WEIGHTS.momWeight) + 
+                                              (nRS * CONFIG.WEIGHTS.rsWeight) + 
+                                              (nFlow * CONFIG.WEIGHTS.flowWeight) + 
+                                              (nRRR * CONFIG.WEIGHTS.rrrWeight)) * 100) * volPenalty * confidenceFactor);
+                quantScore = Math.min(99, Math.max(5, quantScore));
+
+                let rec = "HOLD / MONITOR";
+                if (!isCrypto && !skipMetadata && meta.der > CONFIG.THRESHOLDS.maxDER) rec = "AVOID (REJECTED_BY_GATE: DER > 2.0x)";
+                else if (quantScore >= 60 && tf.rrr >= 1.2) rec = "ACCUMULATE (HIGH QUANT SCORE)";
+                else if (quantScore < 40) rec = "AVOID / LOW QUANT SCORE";
+
+                let categoryKey = "Evaluasi Telemetri Teknis";
+                if (isCrypto) {
+                    categoryKey = "Kripto / Digital Assets";
+                } else if (!skipMetadata) {
+                    if (meta.marketCap >= CONFIG.THRESHOLDS.largeCapThresholdIDR) {
+                        categoryKey = "3. Core Growth & Blue Chips (Jangkar)";
+                    } else if (["technology", "communication"].some(s => meta.sector.includes(s))) {
+                        categoryKey = "2. Megatrend & Digital Ecosystem";
+                    } else if (["consumer", "healthcare", "utilities"].some(s => meta.sector.includes(s))) {
+                        categoryKey = "4. Consumer Defensive & Dividend Aristocrats";
+                    } else {
+                        categoryKey = "1. Undervalued Small/Mid-Cap (Hidden Gems)";
+                    }
+                }
+
+                return {
+                    ticker: Security.escapeHTML(ticker.replace('.JK', '').replace('USDT', '')),
+                    rawTicker: Security.escapeHTML(ticker),
+                    price: tf.price,
+                    tf,
+                    meta,
+                    quantScore,
+                    rec: Security.escapeHTML(rec),
+                    categoryKey: Security.escapeHTML(categoryKey),
+                    isCrypto
+                };
+            }
+        };
+
+        // ==========================================
+        // 7. UI CONTROLLER & PAGINATION
+        // ==========================================
+        let currentAssetCategory = 'saham';
+
+        const UIController = {
+            screenerState: {
+                assets: [],
+                regimeInfo: null,
+                isBenchActive: true,
+                currentPage: 1
+            },
+
+            setAssetCategory(cat) {
+                currentAssetCategory = cat;
+                document.getElementById('btnCatSaham').className = cat === 'saham' ? "py-2.5 rounded-xl text-xs font-bold transition-all bg-mdPrimary text-mdOnPrimary shadow-md" : "py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white";
+                document.getElementById('btnCatCrypto').className = cat === 'crypto' ? "py-2.5 rounded-xl text-xs font-bold transition-all bg-mdTertiary text-slate-950 shadow-md" : "py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white";
+                document.getElementById('targetTicker').value = cat === 'saham' ? "BBRI" : "BTCUSDT";
+            },
+
+            updateLoading(msg, percent) {
+                document.getElementById('loadingBox').classList.remove('hidden');
+                document.getElementById('loadingMsg').innerText = msg;
+                document.getElementById('loadingPercent').innerText = `${percent}%`;
+                document.getElementById('progressBar').style.width = `${percent}%`;
+            },
+
+            hideLoading() {
+                document.getElementById('loadingBox').classList.add('hidden');
+            },
+
+            toggleSettingsModal() {
+                document.getElementById('settingsModal').classList.toggle('hidden');
+            },
+
+            saveSettings() {
+                const key = document.getElementById('inputGeminiKey').value.trim();
+                localStorage.setItem("ZF_GEMINI_KEY", key);
+                this.toggleSettingsModal();
+            },
+
+            async fetchAIBackgroundNarrative(nodeData) {
+                const apiKey = localStorage.getItem("ZF_GEMINI_KEY") || "";
+                const container = document.getElementById("aiNarrativeContent");
+                if (!container) return;
+
+                if (!apiKey) {
+                    container.innerHTML = "<i>AI Executive Synthesis aktif ketika Gemini API Key dimasukkan di menu Config. Menyajikan data kuantitatif murni.</i>";
+                    return;
+                }
+
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+                const prompt = `Anda adalah Senior Quant Analyst. Jelaskan analisis terstruktur (2 paragraf) untuk ${nodeData.ticker}:
+                - Harga Live: ${nodeData.price} | Keputusan: ${nodeData.rec} | Quant Confidence Score: ${nodeData.quantScore}/100
+                - Telemetry Vector: Fase Market=${nodeData.tf.fase}, Excess Return Alpha=${nodeData.tf.benchmarkActive ? (nodeData.tf.relRetScore*100).toFixed(2) + '%' : 'Disabled'}, CMF Flow=${nodeData.tf.cmf20.toFixed(2)}, RVOL=${nodeData.tf.rvol.toFixed(2)}x, VWAP Dist=${(nodeData.tf.vwapDistortion*100).toFixed(2)}%
+                - Execution Boundaries: Support Zone=${nodeData.tf.support}, Target Exit=${nodeData.tf.resistance}, Stop Loss ATR=${nodeData.tf.stopLoss} (RRR 1:${nodeData.tf.rrr.toFixed(2)})`;
+
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), CONFIG.TIMEOUTS.apiTimeoutMs);
+                    
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+                        signal: controller.signal
+                    });
+                    
+                    const json = await res.json();
                     clearTimeout(timer);
-                    if (res.ok) {
-                        const text = await res.text();
-                        try { return JSON.parse(text); } catch (e) { return text; }
+                    
+                    if (json && json.candidates && Array.isArray(json.candidates) && json.candidates.length > 0 && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts.length > 0) {
+                        const rawText = json.candidates[0].content.parts[0].text;
+                        container.innerText = rawText;
+                    } else if (json && json.error) {
+                        container.innerHTML = `<i>AI Unavailable: ${Security.escapeHTML(json.error.message || "Quota Limit / Key Invalid")}</i>`;
+                    } else {
+                        container.innerHTML = "<i>AI Narrative format tidak dikenali. Data kuantitatif tetap akurat.</i>";
                     }
                 } catch (e) {
-                    clearTimeout(timer);
-                    continue;
+                    container.innerHTML = "<i>AI Analysis unavailable (Timeout / API Limit) — Seluruh indikator kuantitatif tetap berfungsi normal.</i>";
                 }
-            }
-            return null;
-        }
+            },
 
-        async function fetchDynamicIDXTickers() {
-    updateLoading("Memanggil API Resmi idx.co.id...", 10);
-    let tickers = [];
-    
-    // =========================================================================
-    // TAHAP 1: API RESMI IDX.CO.ID
-    // =========================================================================
-    // 1A: Try TradingSummary idx.co.id
-    const summaryData = await fetchWithTimeout("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000", 5000);
-    if (summaryData && summaryData.data) {
-        summaryData.data.forEach(item => {
-            let code = item.StockCode || item.Code;
-            if (code && code.length === 4) tickers.push(`${code}.JK`);
-        });
-    }
-
-    // 1B: Try ListedCompany Profiles idx.co.id (jika Summary gagal)
-    if (tickers.length === 0) {
-        updateLoading("Mencoba jalur cadangan idx.co.id (Company Profiles)...", 15);
-        const profileData = await fetchWithTimeout("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000", 5000);
-        if (profileData && (profileData.Profiles || profileData.profiles)) {
-            let list = profileData.Profiles || profileData.profiles;
-            list.forEach(p => {
-                let code = p.Code || p.KodeEmiten;
-                if (code && code.length === 4) tickers.push(`${code}.JK`);
-            });
-        }
-    }
-
-    // =========================================================================
-    // TAHAP 2: FALLBACK YAHOO FINANCE API (JIKA IDX.CO.ID GAGAL)
-    // =========================================================================
-    if (tickers.length === 0) {
-        updateLoading("IDX gagal/timeout. Beralih mencari emiten via Yahoo Finance API...", 20);
-        const yfSearchUrl = "https://query1.finance.yahoo.com/v1/finance/search?q=.JK&quotesCount=100&newsCount=0";
-        const yfData = await fetchWithTimeout(yfSearchUrl, 5000);
-
-        if (yfData && yfData.quotes) {
-            yfData.quotes.forEach(q => {
-                if (q.symbol && q.symbol.endsWith(".JK")) {
-                    tickers.push(q.symbol);
+            renderScreenerPage(page = 1) {
+                const state = this.screenerState;
+                if (!state.assets || state.assets.length === 0) {
+                    document.getElementById('dashboardView').innerHTML = `<div class="text-center text-slate-500 text-xs italic py-8">Tidak ada data ter-evaluasi.</div>`;
+                    return;
                 }
-            });
-        }
-    }
 
-    // =========================================================================
-    // TAHAP 3: JIKA IDX DAN YAHOO FINANCE DUA-DUANYA GAGAL
-    // =========================================================================
-    if (tickers.length === 0) {
-        return null; // Mengembalikan null untuk memicu Peringatan Gagal (Warning) di UI
-    }
+                state.currentPage = page;
+                const pageSize = CONFIG.PAGINATION.screenerPageSize;
+                const totalPages = Math.ceil(state.assets.length / pageSize);
+                const startIndex = (page - 1) * pageSize;
+                const pageAssets = state.assets.slice(startIndex, startIndex + pageSize);
 
-    return Array.from(new Set(tickers));
-}
+                const benchWarningHtml = !state.isBenchActive ? `
+                    <div class="m3-card rounded-2xl p-3 border border-mdWarning/40 bg-mdWarning/10 text-mdWarning text-xs font-mono mb-3 flex items-center gap-2">
+                        <span>⚠️ Benchmark Unavailable — Alpha Relative Strength dinonaktifkan sementara.</span>
+                    </div>` : '';
 
-        // FIX #15: Mengambil pasangan SPOT USDT aktif dari exchangeInfo Binance
-        async function fetchDynamicCryptoTickers() {
-            updateLoading("Memanggil exchangeInfo Resmi Binance...", 10);
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5000);
-                
-                const res = await fetch("https://api.binance.com/api/v3/exchangeInfo", { signal: controller.signal });
-                clearTimeout(timer);
-                
-                if (!res.ok) return null;
-                const data = await res.json();
-                
-                const activePairs = data.symbols
-                    .filter(s => s.quoteAsset === 'USDT' && s.status === 'TRADING' && s.isSpotTradingAllowed)
-                    .map(s => s.symbol)
-                    .slice(0, 40); // Ambil 40 aset spot teratas
-                    
-                return activePairs.length > 0 ? activePairs : null;
-            } catch (e) {
-                return null;
-            }
-        }
+                let cardsHtml = pageAssets.map((item, idx) => {
+                    const globalRank = startIndex + idx + 1;
+                    const rankBadge = globalRank === 1 ? 'bg-amber-400 text-black font-extrabold' : (globalRank === 2 ? 'bg-slate-300 text-black font-bold' : (globalRank === 3 ? 'bg-amber-700 text-white font-bold' : 'bg-mdSurfaceHigh text-slate-400 font-mono'));
+                    const recColor = item.rec.includes('ACCUMULATE') ? 'text-mdSuccess border-mdSuccess/30 bg-mdSuccess/10' : (item.rec.includes('AVOID') ? 'text-mdDanger border-mdDanger/30 bg-mdDanger/10' : 'text-mdWarning border-mdWarning/30 bg-mdWarning/10');
 
-        async function fetchYahooOHLCV(symbol) {
-            const ticker = symbol.endsWith('.JK') || symbol.startsWith('^') ? symbol : `${symbol}.JK`;
-            const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2y`;
-            const data = await fetchWithTimeout(url, 6000);
-            
-            if (!data || !data.chart || !data.chart.result) return null;
-            const result = data.chart.result[0];
-            const timestamps = result.timestamp;
-            const quote = result.indicators.quote[0];
-            if (!timestamps || !quote) return null;
-
-            let df = [];
-            for (let i = 0; i < timestamps.length; i++) {
-                if (quote.close[i] !== null && quote.close[i] > 0) {
-                    df.push({
-                        date: new Date(timestamps[i] * 1000),
-                        open: quote.open[i] || quote.close[i],
-                        high: quote.high[i] || quote.close[i],
-                        low: quote.low[i] || quote.close[i],
-                        close: quote.close[i],
-                        volume: quote.volume[i] || 0
-                    });
-                }
-            }
-            return df;
-        }
-
-        // FIX #14: Metadata opsional & non-blocking untuk mencegah bottleneck pada Screener
-        async function fetchYahooMetadata(symbol) {
-            const ticker = symbol.endsWith('.JK') ? symbol : `${symbol}.JK`;
-            const url = `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${ticker}?modules=assetProfile,summaryDetail,financialData`;
-            const data = await fetchWithTimeout(url, 3000);
-            
-            let metadata = { marketCap: 0, sector: '', industry: '', der: 0 };
-            try {
-                const res = data.quoteSummary.result[0];
-                metadata.marketCap = res.summaryDetail?.marketCap?.raw || res.financialData?.marketCap?.raw || 0;
-                metadata.sector = (res.assetProfile?.sector || '').toLowerCase();
-                metadata.industry = (res.assetProfile?.industry || '').toLowerCase();
-                metadata.der = res.financialData?.debtToEquity?.raw ? (res.financialData.debtToEquity.raw / 100) : 0;
-            } catch (e) {}
-            return metadata;
-        }
-
-        async function fetchBinanceOHLCV(symbol) {
-            const cleanSym = symbol.replace('/', '').replace('-', '').toUpperCase();
-            const url = `https://api.binance.com/api/v3/klines?symbol=${cleanSym}&interval=1d&limit=300`;
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5000);
-                const res = await fetch(url, { signal: controller.signal });
-                clearTimeout(timer);
-                
-                if (!res.ok) return null;
-                const data = await res.json();
-                return data.map(d => ({
-                    date: new Date(d[0]),
-                    open: parseFloat(d[1]),
-                    high: parseFloat(d[2]),
-                    low: parseFloat(d[3]),
-                    close: parseFloat(d[4]),
-                    volume: parseFloat(d[5])
-                }));
-            } catch (e) { return null; }
-        }
-
-        // FIX #1: Formula RSI Wilder's Smoothing Asli (menghasilkan array selaras tanpa bug offset)
-        function calculateRSI(closes, period = 14) {
-            if (closes.length <= period) return [];
-            let rsiSeries = [];
-            let gains = 0, losses = 0;
-            for (let i = 1; i <= period; i++) {
-                let diff = closes[i] - closes[i - 1];
-                if (diff >= 0) gains += diff; else losses -= diff;
-            }
-            let avgGain = gains / period;
-            let avgLoss = losses / period;
-            rsiSeries.push(100 - (100 / (1 + (avgGain / (avgLoss || 1e-9)))));
-
-            for (let i = period + 1; i < closes.length; i++) {
-                let diff = closes[i] - closes[i - 1];
-                avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
-                avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
-                rsiSeries.push(100 - (100 / (1 + (avgGain / (avgLoss || 1e-9)))));
-            }
-            return rsiSeries;
-        }
-
-        // FIX #3: Formula ATR Wilder's Smoothing (bukan sekadar SMA TR)
-        function calculateATR(df, period = 14) {
-            if (df.length < period + 1) return 1;
-            let trs = [];
-            for (let i = 1; i < df.length; i++) {
-                let tr = Math.max(
-                    df[i].high - df[i].low,
-                    Math.abs(df[i].high - df[i - 1].close),
-                    Math.abs(df[i].low - df[i - 1].close)
-                );
-                trs.push(tr);
-            }
-            let atr = trs.slice(0, period).reduce((a, b) => a + b, 0) / period;
-            for (let i = period; i < trs.length; i++) {
-                atr = (atr * (period - 1) + trs[i]) / period;
-            }
-            return atr;
-        }
-
-        // FIX #4: Handling Aman YTD VWAP (Proteksi penuh saat volume = 0)
-        function calculateYTDVWAP(df) {
-            const currentYear = df[df.length - 1].date.getFullYear();
-            let ytdDf = df.filter(d => d.date.getFullYear() === currentYear);
-            if (ytdDf.length < 5) ytdDf = df.slice(-60);
-
-            let priceVolSum = 0, volSum = 0;
-            ytdDf.forEach(d => {
-                let typical = (d.high + d.low + d.close) / 3.0;
-                priceVolSum += typical * d.volume;
-                volSum += d.volume;
-            });
-
-            const currPrice = df[df.length - 1].close;
-            if (volSum <= 0) return { vwap: currPrice, distortion: 0 };
-            
-            const vwap = priceVolSum / volSum;
-            return { vwap, distortion: (currPrice - vwap) / vwap };
-        }
-
-        function extractTelemetry(df, benchDf, isCrypto) {
-            const closes = df.map(d => d.close);
-            const highs = df.map(d => d.high);
-            const lows = df.map(d => d.low);
-            const volumes = df.map(d => d.volume);
-
-            const price = closes[closes.length - 1];
-            const atr14 = calculateATR(df, 14);
-            const rsiSeries = calculateRSI(closes, 14);
-            const currentRSI = rsiSeries.length > 0 ? rsiSeries[rsiSeries.length - 1] : 50;
-
-            // FIX #2: Proteksi Rank dari NaN untuk saham baru/IPO
-            const sample = rsiSeries.slice(-Math.min(252, rsiSeries.length));
-            const rank = sample.length > 0 ? sample.filter(v => v < currentRSI).length / sample.length : 0.5;
-
-            // FIX #7: Menggunakan Relative Return 20D resmi (bukan disalahnamakan Mansfield RS)
-            const benchClose = benchDf ? benchDf.map(d => d.close) : closes;
-            const benchRet20 = (benchClose[benchClose.length - 1] - benchClose[benchClose.length - 20]) / (benchClose[benchClose.length - 20] || 1);
-            const assetRet20 = (price - closes[closes.length - 20]) / (closes[closes.length - 20] || 1);
-            const relativeReturn20 = ((1 + assetRet20) / (1 + benchRet20 + 1e-9)) - 1;
-
-            // FIX #8: CMF mengabaikan candle High == Low (mencegah lonjakan angka palsu)
-            let mfSum = 0, volSum = 0;
-            for (let i = df.length - 20; i < df.length; i++) {
-                const range = df[i].high - df[i].low;
-                if (range <= 0) continue; // Skip candle gepeng/tanpa pergerakan
-                let mfMult = ((df[i].close - df[i].low) - (df[i].high - df[i].close)) / range;
-                mfSum += mfMult * df[i].volume;
-                volSum += df[i].volume;
-            }
-            const cmf20 = volSum > 0 ? mfSum / volSum : 0;
-
-            const avgVol20 = volumes.slice(-21, -1).reduce((a, b) => a + b, 0) / 20;
-            const rvol = avgVol20 > 0 ? volumes[volumes.length - 2] / avgVol20 : 1;
-
-            const { vwap, distortion: vwapDistortion } = calculateYTDVWAP(df);
-
-            // FIX #5: Dynamic Support & Resistance Donchian Channel
-            const low20 = Math.min(...lows.slice(-20));
-            const high20 = Math.max(...highs.slice(-20));
-            const support = price <= low20 ? Math.max(1, price - 1.5 * atr14) : low20;
-            const resistance = price >= high20 ? price + 1.5 * atr14 : high20;
-            
-            // FIX #6: Proteksi RRR dari Nilai Negatif
-            const stopLoss = support - (1.5 * atr14);
-            const rewardDist = Math.max(0.5 * atr14, resistance - price);
-            const riskDist = Math.max(0.5 * atr14, price - stopLoss);
-            const rrr = Math.min(5.0, Math.max(0.1, rewardDist / riskDist));
-
-            // FIX #9: Fase Market dengan Deteksi Overbought / Extended Trend
-            const sma200 = closes.slice(-200).reduce((a,b)=>a+b,0) / Math.min(closes.length, 200);
-            let fase = "Konsolidasi / Sideways Manifold";
-            if (price > sma200 * 1.35) fase = "Overbought / Extended Trend";
-            else if (rvol > 1.8 && relativeReturn20 > 0.04 && rank > 0.5) fase = "Siap Pump / Momentum Breakout";
-            else if (cmf20 > 0.08 && rank < 0.6) fase = "Sedang Akumulasi / Liquidity Inflow";
-            else if (price > sma200) fase = "Uptrend Strong / Macro Expansion";
-            else if (cmf20 < -0.05) fase = "Distribusi / Macro Contraction";
-
-            const currency = isCrypto ? "$" : "Rp ";
-            return {
-                price, atr14, rank, relativeReturn20, cmf20, rvol, vwapDistortion, support, resistance, stopLoss, rrr, riskDist, fase,
-                telemetriRingkas: `RSI: ${(rank * 100).toFixed(0)}% | RelRet: ${(relativeReturn20 * 100).toFixed(1)}% | CMF: ${cmf20.toFixed(2)}`,
-                manajemenRisiko: `SL: ${currency}${stopLoss.toLocaleString(undefined,{maximumFractionDigits:2})} | Risk: ${currency}${riskDist.toLocaleString(undefined,{maximumFractionDigits:2})} (RRR 1:${rrr.toFixed(1)})`
-            };
-        }
-
-        // FIX #11: Rejim Pasar Menggunakan Konfirmasi MA50, MA200 & Volatilitas
-        function detectRegime(benchDf) {
-            if (!benchDf || benchDf.length < 50) return { regime: "NEUTRAL_SIDEWAYS", volatility: "MODERATE" };
-            const closes = benchDf.map(d => d.close);
-            const curr = closes[closes.length - 1];
-            const sma200 = closes.slice(-200).reduce((a,b)=>a+b,0) / Math.min(closes.length, 200);
-            const sma50 = closes.slice(-50).reduce((a,b)=>a+b,0) / Math.min(closes.length, 50);
-
-            let regime = "NEUTRAL_SIDEWAYS";
-            if (curr > sma200 && curr > sma50) regime = "BULLISH_EXPANSION";
-            else if (curr < sma200 && curr < sma50) regime = "BEARISH_CONTRACTION";
-            return { regime, volatility: "NORMAL_VOLATILITY" };
-        }
-
-        async function processFullAssetNode(ticker, benchDf, isCrypto, skipMetadata = false) {
-            const df = isCrypto ? await fetchBinanceOHLCV(ticker) : await fetchYahooOHLCV(ticker);
-            if (!df || df.length < 30) return null;
-
-            const tf = extractTelemetry(df, benchDf, isCrypto);
-            const meta = (isCrypto || skipMetadata) ? { marketCap: 0, sector: '', industry: '', der: 0 } : await fetchYahooMetadata(ticker);
-
-            // FIX #10: Pembobotan Terukur (Dinamai Quant Confidence Score 0-100, Bukan Probabilitas Palsu)
-            const nMomo = (tf.rank * 0.4) + (tf.price > df[df.length-1].close ? 0.6 : 0.2);
-            const nRS = Math.min(1, Math.max(0, (tf.relativeReturn20 + 0.10) / 0.20));
-            const nFlow = Math.min(1, Math.max(0, (tf.cmf20 + 0.2) / 0.4));
-            const nRRR = Math.min(1, Math.max(0, tf.rrr / 5.0));
-            
-            let quantScore = Math.round(((nMomo * 0.35) + (nRS * 0.25) + (nFlow * 0.25) + (nRRR * 0.15)) * 100);
-            quantScore = Math.min(99, Math.max(5, quantScore));
-
-            let rec = "HOLD / MONITOR";
-            if (!isCrypto && meta.der > CONFIG.maxDER) rec = "AVOID (REJECTED_BY_GATE: DER > 2.0x)";
-            else if (quantScore >= 60 && tf.rrr >= 1.2) rec = "ACCUMULATE (HIGH QUANT SCORE)";
-            else if (quantScore < 40) rec = "AVOID / LOW QUANT SCORE";
-
-            let categoryKey = "1. Undervalued Small/Mid-Cap (Hidden Gems)";
-            if (isCrypto) {
-                categoryKey = "Kripto / Digital Assets";
-            } else if (meta.marketCap >= CONFIG.largeCapThresholdIDR) {
-                categoryKey = "3. Core Growth & Blue Chips (Jangkar)";
-            } else if (["technology", "communication"].some(s => meta.sector.includes(s))) {
-                categoryKey = "2. Megatrend & Digital Ecosystem";
-            } else if (["consumer", "healthcare", "utilities"].some(s => meta.sector.includes(s))) {
-                categoryKey = "4. Consumer Defensive & Dividend Aristocrats";
-            }
-
-            return {
-                ticker: ticker.replace('.JK', '').replace('USDT', ''),
-                rawTicker: ticker,
-                price: tf.price,
-                tf,
-                meta,
-                quantScore,
-                rec,
-                categoryKey,
-                isCrypto
-            };
-        }
-
-        // FIX #16 & FIX #17: AI Prompt Kaya Konteks Telemetri + Graceful Timeout Handling
-        async function generateGeminiAIExecutiveNarrative(nodeData) {
-            const apiKey = localStorage.getItem("ZF_GEMINI_KEY") || "";
-            if (!apiKey) return "<i>AI Executive Synthesis aktif ketika Gemini API Key dimasukkan di menu Config. Menyajikan data kuantitatif murni.</i>";
-
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-            const prompt = `Anda adalah Senior Quant Analyst. Jelaskan analisis terstruktur (2 paragraf) untuk ${nodeData.ticker}:
-            - Harga Live: ${nodeData.price} | Keputusan: ${nodeData.rec} | Quant Confidence Score: ${nodeData.quantScore}/100
-            - Telemetry Vector: Fase Market=${nodeData.tf.fase}, Relative Return 20D=${(nodeData.tf.relativeReturn20*100).toFixed(2)}%, CMF Flow=${nodeData.tf.cmf20.toFixed(2)}, RVOL=${nodeData.tf.rvol.toFixed(2)}x, YTD VWAP Dist=${(nodeData.tf.vwapDistortion*100).toFixed(2)}%
-            - Execution Boundaries: Support Zone=${nodeData.tf.support}, Target Exit=${nodeData.tf.resistance}, Stop Loss ATR=${nodeData.tf.stopLoss} (RRR 1:${nodeData.tf.rrr.toFixed(2)})
-
-            Beri narasi profesional mengenai kondisi teknikal, dorongan arus uang (money flow), serta titik eksekusi harga penting.`;
-
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 7000); // 7s timeout
-                
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-                    signal: controller.signal
-                });
-                clearTimeout(timer);
-                
-                if (!res.ok) throw new Error("API Limit / Fail");
-                const json = await res.json();
-                return json.candidates[0].content.parts[0].text.replace(/\n/g, '<br>');
-            } catch (e) {
-                return "<i>AI Analysis unavailable (Timeout / API Limit) — Seluruh indikator & telemetri kuantitatif tetap berfungsi normal.</i>";
-            }
-        }
-
-        function setAssetCategory(cat) {
-            currentAssetCategory = cat;
-            document.getElementById('btnCatSaham').className = cat === 'saham' ? "py-2.5 rounded-xl text-xs font-bold transition-all bg-mdPrimary text-mdOnPrimary shadow-md" : "py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white";
-            document.getElementById('btnCatCrypto').className = cat === 'crypto' ? "py-2.5 rounded-xl text-xs font-bold transition-all bg-mdTertiary text-slate-950 shadow-md" : "py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white";
-            document.getElementById('targetTicker').value = cat === 'saham' ? "BBRI" : "BTCUSDT";
-        }
-
-        function updateLoading(msg, percent) {
-            document.getElementById('loadingBox').classList.remove('hidden');
-            document.getElementById('loadingMsg').innerText = msg;
-            document.getElementById('loadingPercent').innerText = `${percent}%`;
-            document.getElementById('progressBar').style.width = `${percent}%`;
-        }
-
-        function hideLoading() {
-            document.getElementById('loadingBox').classList.add('hidden');
-        }
-
-        async function runSingleNodeAnalysis() {
-            const ticker = document.getElementById('targetTicker').value.toUpperCase().trim();
-            const isCrypto = currentAssetCategory === 'crypto';
-
-            updateLoading(`Memindai node telemetri ${ticker}...`, 30);
-
-            const benchTicker = isCrypto ? CONFIG.benchmarkCrypto : CONFIG.benchmarkIDX;
-            const benchDf = isCrypto ? await fetchBinanceOHLCV(benchTicker) : await fetchYahooOHLCV(benchTicker);
-            const regimeInfo = detectRegime(benchDf);
-
-            updateLoading(`Mengkalkulasi vektor kuantitatif...`, 70);
-            const res = await processFullAssetNode(ticker, benchDf, isCrypto, false);
-
-            if (!res) {
-                hideLoading();
-                document.getElementById('dashboardView').innerHTML = `
-                    <div class="m3-card rounded-3xl p-5 border border-mdDanger/50 text-mdDanger font-mono text-xs flex flex-col gap-2">
-                        <b class="text-sm">⚠️ DATA TIME OUT / OHLCV ERROR</b>
-                        <span>Gagal mengambil riwayat harga untuk ticker <b>${ticker}</b>. Pastikan simbol ticker benar.</span>
-                    </div>`;
-                return;
-            }
-
-            updateLoading(`Sintesis Narasi AI...`, 90);
-            const aiNarrative = await generateGeminiAIExecutiveNarrative(res);
-            hideLoading();
-
-            const currency = isCrypto ? "$" : "Rp ";
-            const recBadge = res.rec.includes('ACCUMULATE') ? 'bg-mdSuccess/20 text-mdSuccess border-mdSuccess/40' : (res.rec.includes('AVOID') ? 'bg-mdDanger/20 text-mdDanger border-mdDanger/40' : 'bg-mdWarning/20 text-mdWarning border-mdWarning/40');
-
-            document.getElementById('dashboardView').innerHTML = `
-                <!-- RECOMMENDATION HERO CARD -->
-                <div class="m3-card rounded-3xl p-6 border border-mdOutline/30 flex flex-col gap-4 shadow-xl">
-                    <div class="flex justify-between items-center text-xs font-mono font-bold text-slate-400">
-                        <span>REJIM: ${regimeInfo.regime}</span>
-                        <span class="text-mdPrimary">QUANT SCORE: ${res.quantScore}/100</span>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">${res.rec}</div>
-                    <div class="flex flex-wrap gap-2 text-xs font-mono">
-                        <span class="px-3 py-1 rounded-full font-bold border ${recBadge}">Fase: ${res.tf.fase}</span>
-                        <span class="px-3 py-1 rounded-full font-bold bg-mdSurfaceHigh text-slate-300 border border-mdOutline/30">${res.categoryKey}</span>
-                    </div>
-                </div>
-
-                <!-- AI SYNTHESIS CARD -->
-                <div class="m3-card rounded-3xl p-5 border border-mdTertiary/30">
-                    <div class="text-xs font-bold text-mdTertiary font-mono mb-2">GEMINI AI EXECUTIVE SYNTHESIS</div>
-                    <div class="text-slate-300 leading-relaxed text-xs sm:text-sm border-t border-mdOutline/20 pt-3">
-                        ${aiNarrative}
-                    </div>
-                </div>
-
-                <!-- METRICS GRID -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
-                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
-                        <span class="text-[11px] text-slate-400 block font-sans">RSI Percentile</span>
-                        <b class="text-white text-base block mt-1">${(res.tf.rank * 100).toFixed(1)}%</b>
-                    </div>
-                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
-                        <span class="text-[11px] text-slate-400 block font-sans">Relative Return 20D</span>
-                        <b class="text-mdSuccess text-base block mt-1">${(res.tf.relativeReturn20 * 100).toFixed(2)}%</b>
-                    </div>
-                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
-                        <span class="text-[11px] text-slate-400 block font-sans">CMF Flow</span>
-                        <b class="text-mdSecondary text-base block mt-1">${res.tf.cmf20.toFixed(2)}</b>
-                    </div>
-                    <div class="m3-card p-4 rounded-2xl border border-mdOutline/20">
-                        <span class="text-[11px] text-slate-400 block font-sans">YTD VWAP Dist.</span>
-                        <b class="text-white text-base block mt-1">${(res.tf.vwapDistortion * 100).toFixed(2)}%</b>
-                    </div>
-                </div>
-
-                <!-- BOUNDARIES -->
-                <div class="m3-card rounded-3xl p-5 border border-mdOutline/20 font-mono text-xs flex flex-col gap-3">
-                    <div class="text-xs font-bold text-mdPrimary">EXECUTION BOUNDARIES</div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
-                            <span class="text-[10px] text-slate-400 block font-sans">Entry Support</span>
-                            <b class="text-mdSuccess text-sm mt-0.5 block">${currency}${res.tf.support.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
-                        </div>
-                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
-                            <span class="text-[10px] text-slate-400 block font-sans">Target Exit</span>
-                            <b class="text-mdDanger text-sm mt-0.5 block">${currency}${res.tf.resistance.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
-                        </div>
-                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
-                            <span class="text-[10px] text-slate-400 block font-sans">Stop Loss ATR</span>
-                            <b class="text-mdDanger text-sm mt-0.5 block">${currency}${res.tf.stopLoss.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
-                        </div>
-                        <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
-                            <span class="text-[10px] text-slate-400 block font-sans">RRR Ratio</span>
-                            <b class="text-mdPrimary text-sm mt-0.5 block">1 : ${res.tf.rrr.toFixed(2)}</b>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // FIX #12: Batch Concurrency dengan Promise.all (Kecepatan meningkat 10-15x)
-        async function runScreenerPipeline(type) {
-            const isCrypto = type === 'crypto';
-            updateLoading(`Memanggil API daftar emiten dinamis...`, 15);
-
-            const tickerPool = isCrypto ? await fetchDynamicCryptoTickers() : await fetchDynamicIDXTickers();
-            
-            if (!tickerPool || tickerPool.length === 0) {
-                hideLoading();
-                document.getElementById('dashboardView').innerHTML = `
-                    <div class="m3-card rounded-3xl p-6 border border-mdWarning/40 text-mdWarning font-mono text-xs flex flex-col gap-3">
-                        <b class="text-sm">DATA BURSA TIME OUT / UNREACHABLE</b>
-                        <p class="text-slate-300 leading-relaxed font-sans">
-                            Gagal mengambil daftar emiten dari API ${isCrypto ? 'Binance' : 'idx.co.id'}.
-                        </p>
-                    </div>`;
-                return;
-            }
-
-            const benchTicker = isCrypto ? CONFIG.benchmarkCrypto : CONFIG.benchmarkIDX;
-            updateLoading(`Memuat benchmark pasar (${benchTicker})...`, 25);
-            const benchDf = isCrypto ? await fetchBinanceOHLCV(benchTicker) : await fetchYahooOHLCV(benchTicker);
-            const regimeInfo = detectRegime(benchDf);
-
-            let allAssets = [];
-            const chunkSize = 12; // Dynamic Async Batch Worker Size
-            const total = tickerPool.length;
-            
-            for (let i = 0; i < total; i += chunkSize) {
-                const chunk = tickerPool.slice(i, i + chunkSize);
-                const percent = 25 + Math.round(((i + chunkSize) / total) * 70);
-                updateLoading(`Memproses Paralel ${Math.min(i + chunkSize, total)} / ${total} emiten...`, Math.min(98, percent));
-
-                // Eksekusi Paralel Async via Promise.all
-                const results = await Promise.all(
-                    chunk.map(tk => processFullAssetNode(tk, benchDf, isCrypto, true))
-                );
-
-                results.forEach(res => { if (res) allAssets.push(res); });
-            }
-
-            hideLoading();
-
-            // Urutkan berdasarkan Quant Score tertinggi
-            allAssets.sort((a, b) => b.quantScore - a.quantScore);
-            renderSortedScreener(allAssets, regimeInfo);
-        }
-
-        function renderSortedScreener(assets, regimeInfo) {
-            if (assets.length === 0) {
-                document.getElementById('dashboardView').innerHTML = `<div class="text-center text-slate-500 text-xs italic py-8">Tidak ada data ter-evaluasi.</div>`;
-                return;
-            }
-
-            let cardsHtml = assets.map((item, index) => {
-                const rankBadge = index === 0 ? 'bg-amber-400 text-black font-extrabold' : (index === 1 ? 'bg-slate-300 text-black font-bold' : (index === 2 ? 'bg-amber-700 text-white font-bold' : 'bg-mdSurfaceHigh text-slate-400 font-mono'));
-                const recColor = item.rec.includes('ACCUMULATE') ? 'text-mdSuccess border-mdSuccess/30 bg-mdSuccess/10' : (item.rec.includes('AVOID') ? 'text-mdDanger border-mdDanger/30 bg-mdDanger/10' : 'text-mdWarning border-mdWarning/30 bg-mdWarning/10');
-
-                return `
-                    <div class="m3-card-interactive rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
-                        <div class="flex justify-between items-start">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-6 h-6 rounded-full text-[11px] flex items-center justify-center ${rankBadge}">#${index + 1}</span>
-                                <div>
-                                    <h3 class="font-extrabold text-base text-white font-mono tracking-tight">${item.ticker}</h3>
-                                    <span class="text-[11px] text-slate-400 font-medium">${item.categoryKey}</span>
+                    return `
+                        <div onclick="AppCore.runSingleNodeAnalysis('${item.rawTicker}')" class="m3-card-interactive rounded-3xl p-4 sm:p-5 flex flex-col gap-3 cursor-pointer">
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-full text-[11px] flex items-center justify-center ${rankBadge}">#${globalRank}</span>
+                                    <div>
+                                        <h3 class="font-extrabold text-base text-white font-mono tracking-tight">${item.ticker}</h3>
+                                        <span class="text-[11px] text-slate-400 font-medium">${item.categoryKey}</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs font-extrabold text-mdPrimary font-mono block">${item.quantScore}/100 SCORE</span>
+                                    <span class="text-[10px] text-slate-400 font-mono">${item.isCrypto ? '$' : 'Rp '}${item.price.toLocaleString()}</span>
                                 </div>
                             </div>
-                            <div class="text-right">
-                                <span class="text-xs font-extrabold text-mdPrimary font-mono block">${item.quantScore}/100 SCORE</span>
-                                <span class="text-[10px] text-slate-400 font-mono">${item.isCrypto ? '$' : 'Rp '}${item.price.toLocaleString()}</span>
+
+                            <div class="flex flex-wrap gap-2 text-[11px] font-mono border-t border-mdOutline/15 pt-3">
+                                <span class="px-2.5 py-1 rounded-full font-bold border ${recColor}">${item.rec}</span>
+                                <span class="px-2.5 py-1 rounded-full font-bold bg-mdSurfaceHigh text-mdSecondary border border-mdOutline/20">${item.tf.fase}</span>
+                            </div>
+
+                            <div class="text-[11px] font-mono text-slate-400 bg-mdSurfaceHigh/60 p-2.5 rounded-2xl flex justify-between items-center">
+                                <span>${item.tf.telemetriRingkas}</span>
+                                <span class="text-[10px] text-mdPrimary font-bold underline">Detail & AI →</span>
                             </div>
                         </div>
+                    `;
+                }).join('');
 
-                        <div class="flex flex-wrap gap-2 text-[11px] font-mono border-t border-mdOutline/15 pt-3">
-                            <span class="px-2.5 py-1 rounded-full font-bold border ${recColor}">${item.rec}</span>
-                            <span class="px-2.5 py-1 rounded-full font-bold bg-mdSurfaceHigh text-mdSecondary border border-mdOutline/20">${item.tf.fase}</span>
+                const paginationControls = totalPages > 1 ? `
+                    <div class="flex justify-between items-center font-mono text-xs pt-4 border-t border-mdOutline/20">
+                        <button onclick="UIController.renderScreenerPage(${page - 1})" ${page === 1 ? 'disabled class="opacity-40 cursor-not-allowed text-slate-500 px-3 py-1.5"' : 'class="bg-mdSurfaceHigh text-white hover:bg-slate-700 px-3 py-1.5 rounded-xl transition"'}>
+                            ← Prev
+                        </button>
+                        <span class="text-slate-400">Hal <b>${page}</b> dari <b>${totalPages}</b></span>
+                        <button onclick="UIController.renderScreenerPage(${page + 1})" ${page === totalPages ? 'disabled class="opacity-40 cursor-not-allowed text-slate-500 px-3 py-1.5"' : 'class="bg-mdSurfaceHigh text-white hover:bg-slate-700 px-3 py-1.5 rounded-xl transition"'}>
+                            Next →
+                        </button>
+                    </div>
+                ` : '';
+
+                document.getElementById('dashboardView').innerHTML = `
+                    ${benchWarningHtml}
+                    <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3 font-mono">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-white tracking-tight">HASIL SCREENER PARALEL</h2>
+                            <p class="text-[11px] text-slate-400 font-sans">Ketuk emiten untuk analisis mendalam & AI</p>
                         </div>
+                        <span class="text-[10px] font-bold bg-mdPrimary/10 text-mdPrimary border border-mdPrimary/30 px-2.5 py-1 rounded-full">
+                            ${state.assets.length} Emiten
+                        </span>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        ${cardsHtml}
+                    </div>
+                    ${paginationControls}
+                `;
+            }
+        };
 
-                        <div class="text-[11px] font-mono text-slate-400 bg-mdSurfaceHigh/60 p-2.5 rounded-2xl">
-                            ${item.tf.telemetriRingkas}
+        // ==========================================
+        // 8. APP CORE ORCHESTRATOR
+        // ==========================================
+        const AppCore = {
+            async getCachedBenchmark(benchTicker, isCrypto) {
+                const cacheKey = `BENCHMARK_${benchTicker}`;
+                const cached = StorageModule.get(cacheKey);
+                if (cached) return cached;
+
+                const benchDf = isCrypto 
+                    ? await DataProvider.fetchBinanceOHLCV(benchTicker) 
+                    : await DataProvider.fetchYahooOHLCV(benchTicker);
+
+                if (benchDf && benchDf.length >= CONFIG.THRESHOLDS.minDataLength) {
+                    StorageModule.set(cacheKey, benchDf, CONFIG.TTL.benchmarkCache);
+                }
+                return benchDf;
+            },
+
+            async runSingleNodeAnalysis(inputTickerOverride = null) {
+                const rawInput = inputTickerOverride || document.getElementById('targetTicker').value;
+                const ticker = Security.escapeHTML(rawInput.toUpperCase().trim());
+
+                if (!Security.isValidTicker(ticker)) {
+                    alert("Ticker tidak valid! Gunakan format standar seperti BBRI atau BTCUSDT.");
+                    return;
+                }
+
+                const isCrypto = currentAssetCategory === 'crypto' || ticker.includes('USDT');
+                UIController.updateLoading(`Memindai node telemetri ${ticker}...`, 30);
+
+                const benchTicker = isCrypto ? CONFIG.BENCHMARK.crypto : CONFIG.BENCHMARK.idx;
+                const benchDf = await this.getCachedBenchmark(benchTicker, isCrypto);
+                const regimeInfo = QuantEngine.detectRegime(benchDf);
+
+                UIController.updateLoading(`Mengkalkulasi kuantitatif & metadata...`, 70);
+                const res = await QuantScoringEngine.processFullAssetNode(ticker, benchDf, isCrypto, false);
+
+                if (!res) {
+                    UIController.hideLoading();
+                    document.getElementById('dashboardView').innerHTML = `
+                        <div class="m3-card rounded-3xl p-5 border border-mdDanger/50 text-mdDanger font-mono text-xs flex flex-col gap-2">
+                            <b class="text-sm">⚠️ DATA TIME OUT / ERROR</b>
+                            <span>Gagal mengambil riwayat harga untuk ticker <b>${ticker}</b>.</span>
+                        </div>`;
+                    return;
+                }
+
+                UIController.hideLoading();
+                const currency = isCrypto ? "$" : "Rp ";
+                const recBadge = res.rec.includes('ACCUMULATE') ? 'bg-mdSuccess/20 text-mdSuccess border-mdSuccess/40' : (res.rec.includes('AVOID') ? 'bg-mdDanger/20 text-mdDanger border-mdDanger/40' : 'bg-mdWarning/20 text-mdWarning border-mdWarning/40');
+
+                const benchWarningHtml = !res.tf.benchmarkActive ? `
+                    <div class="m3-card rounded-2xl p-3 border border-mdWarning/40 bg-mdWarning/10 text-mdWarning text-xs font-mono mb-2 flex items-center gap-2">
+                        <span>⚠️ Benchmark (${benchTicker}) Unavailable — Relative Strength Alpha dinonaktifkan sementara.</span>
+                    </div>` : '';
+
+                document.getElementById('dashboardView').innerHTML = `
+                    ${benchWarningHtml}
+                    <div class="m3-card rounded-3xl p-6 border border-mdOutline/30 flex flex-col gap-4 shadow-xl">
+                        <div class="flex justify-between items-center text-xs font-mono font-bold text-slate-400">
+                            <span>REJIM: ${regimeInfo.regime} (${regimeInfo.volatility})</span>
+                            <span class="text-mdPrimary">QUANT SCORE: ${res.quantScore}/100</span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">${res.rec}</div>
+                        <div class="flex flex-wrap gap-2 text-xs font-mono">
+                            <span class="px-3 py-1 rounded-full font-bold border ${recBadge}">Fase: ${res.tf.fase}</span>
+                            <span class="px-3 py-1 rounded-full font-bold bg-mdSurfaceHigh text-slate-300 border border-mdOutline/30">${res.categoryKey}</span>
+                        </div>
+                    </div>
+
+                    <div class="m3-card rounded-3xl p-5 border border-mdTertiary/30">
+                        <div class="text-xs font-bold text-mdTertiary font-mono mb-2">GEMINI AI EXECUTIVE SYNTHESIS</div>
+                        <div id="aiNarrativeContent" class="text-slate-300 leading-relaxed text-xs sm:text-sm border-t border-mdOutline/20 pt-3 italic">
+                            Memuat sintesis AI di latar belakang...
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                        <div class="m3-card p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[11px] text-slate-400 block font-sans">Current RSI</span>
+                            <b class="text-white text-xs block mt-1">${res.tf.currentRSI.toFixed(1)} <span class="text-[10px] text-slate-500">(${res.tf.rsiPercentile.toFixed(0)}%)</span></b>
+                        </div>
+                        <div class="m3-card p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[11px] text-slate-400 block font-sans">Excess Alpha</span>
+                            <b class="text-mdSuccess text-xs block mt-1">${res.tf.benchmarkActive ? (res.tf.relRetScore * 100).toFixed(2) + '%' : 'N/A'}</b>
+                        </div>
+                        <div class="m3-card p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[11px] text-slate-400 block font-sans">CMF Flow</span>
+                            <b class="text-mdSecondary text-xs block mt-1">${res.tf.cmf20.toFixed(2)}</b>
+                        </div>
+                        <div class="m3-card p-3.5 rounded-2xl border border-mdOutline/20">
+                            <span class="text-[11px] text-slate-400 block font-sans">Anchored VWAP Dist.</span>
+                            <b class="text-white text-xs block mt-1">${(res.tf.vwapDistortion * 100).toFixed(2)}%</b>
+                        </div>
+                    </div>
+
+                    <div class="m3-card rounded-3xl p-5 border border-mdOutline/20 font-mono text-xs flex flex-col gap-3">
+                        <div class="text-xs font-bold text-mdPrimary">EXECUTION BOUNDARIES (WILDER ATR)</div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                                <span class="text-[11px] text-slate-400 block font-sans">Entry Support</span>
+                                <b class="text-mdSuccess text-xs mt-0.5 block">${currency}${res.tf.support.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
+                            </div>
+                            <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                                <span class="text-[11px] text-slate-400 block font-sans">Target Exit</span>
+                                <b class="text-mdDanger text-xs mt-0.5 block">${currency}${res.tf.resistance.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
+                            </div>
+                            <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                                <span class="text-[11px] text-slate-400 block font-sans">Stop Loss ATR/Struct</span>
+                                <b class="text-mdDanger text-xs mt-0.5 block">${currency}${res.tf.stopLoss.toLocaleString(undefined,{maximumFractionDigits:2})}</b>
+                            </div>
+                            <div class="bg-mdSurfaceHigh p-3.5 rounded-2xl border border-mdOutline/20">
+                                <span class="text-[11px] text-slate-400 block font-sans">RRR Ratio</span>
+                                <b class="text-mdPrimary text-xs mt-0.5 block">1 : ${res.tf.rrr.toFixed(2)}</b>
+                            </div>
                         </div>
                     </div>
                 `;
-            }).join('');
 
-            document.getElementById('dashboardView').innerHTML = `
-                <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3 font-mono">
-                    <div>
-                        <h2 class="text-sm font-extrabold text-white tracking-tight">HASIL SCREENER PARALEL</h2>
-                        <p class="text-[11px] text-slate-400 font-sans">Diurutkan berdasarkan Quant Confidence Score</p>
-                    </div>
-                    <span class="text-[10px] font-bold bg-mdPrimary/10 text-mdPrimary border border-mdPrimary/30 px-2.5 py-1 rounded-full">
-                        ${assets.length} Emiten
-                    </span>
-                </div>
-                <div class="flex flex-col gap-3">
-                    ${cardsHtml}
-                </div>
-            `;
-        }
+                UIController.fetchAIBackgroundNarrative(res);
+            },
 
-        function toggleSettingsModal() {
-            document.getElementById('settingsModal').classList.toggle('hidden');
-        }
+            async runScreenerPipeline(type) {
+                const isCrypto = type === 'crypto';
+                UIController.updateLoading(`Memanggil API daftar emiten dinamis...`, 15);
 
-        function saveSettings() {
-            const key = document.getElementById('inputGeminiKey').value.trim();
-            localStorage.setItem("ZF_GEMINI_KEY", key);
-            toggleSettingsModal();
-        }
+                const tickerPool = isCrypto ? await DataProvider.fetchDynamicCryptoTickers() : await DataProvider.fetchDynamicIDXTickers();
+
+                if (!tickerPool || tickerPool.length === 0) {
+                    UIController.hideLoading();
+                    document.getElementById('dashboardView').innerHTML = `
+                        <div class="m3-card rounded-3xl p-6 border border-mdWarning/40 text-mdWarning font-mono text-xs flex flex-col gap-3">
+                            <b class="text-sm">DATA BURSA UNREACHABLE</b>
+                            <p class="text-slate-300 leading-relaxed font-sans">Gagal mengambil daftar emiten dari API bursa.</p>
+                        </div>`;
+                    return;
+                }
+
+                const benchTicker = isCrypto ? CONFIG.BENCHMARK.crypto : CONFIG.BENCHMARK.idx;
+                UIController.updateLoading(`Memuat benchmark pasar (${benchTicker})...`, 25);
+                const benchDf = await this.getCachedBenchmark(benchTicker, isCrypto);
+                const regimeInfo = QuantEngine.detectRegime(benchDf);
+
+                const allAssets = await NetworkModule.runConcurrentPool(
+                    tickerPool,
+                    (tk) => QuantScoringEngine.processFullAssetNode(tk, benchDf, isCrypto, true),
+                    CONFIG.LIMITS.concurrencyPool,
+                    (completed, total) => {
+                        const percent = 25 + Math.round((completed / total) * 70);
+                        UIController.updateLoading(`Evaluasi Paralel ${completed} / ${total}...`, Math.min(98, percent));
+                    }
+                );
+
+                UIController.hideLoading();
+                allAssets.sort((a, b) => b.quantScore - a.quantScore);
+
+                UIController.screenerState = {
+                    assets: allAssets,
+                    regimeInfo: regimeInfo,
+                    isBenchActive: benchDf !== null,
+                    currentPage: 1
+                };
+                UIController.renderScreenerPage(1);
+            }
+        };
 
         document.addEventListener("DOMContentLoaded", () => {
             const savedKey = localStorage.getItem("ZF_GEMINI_KEY");
             if (savedKey) document.getElementById('inputGeminiKey').value = savedKey;
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const modal = document.getElementById('settingsModal');
+                    if (!modal.classList.contains('hidden')) UIController.toggleSettingsModal();
+                }
+            });
         });
     </script>
 </body>
