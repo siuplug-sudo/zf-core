@@ -181,32 +181,60 @@
         }
 
         async function fetchDynamicIDXTickers() {
-            updateLoading("Memanggil API Resmi idx.co.id...", 10);
-            let tickers = [];
-            
-            const summaryData = await fetchWithTimeout("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000", 5000);
-            if (summaryData && summaryData.data) {
-                summaryData.data.forEach(item => {
-                    let code = item.StockCode || item.Code;
-                    if (code && code.length === 4) tickers.push(`${code}.JK`);
-                });
-            }
+    updateLoading("Memanggil API Resmi idx.co.id...", 10);
+    let tickers = [];
+    
+    // =========================================================================
+    // TAHAP 1: API RESMI IDX.CO.ID
+    // =========================================================================
+    // 1A: Try TradingSummary idx.co.id
+    const summaryData = await fetchWithTimeout("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000", 5000);
+    if (summaryData && summaryData.data) {
+        summaryData.data.forEach(item => {
+            let code = item.StockCode || item.Code;
+            if (code && code.length === 4) tickers.push(`${code}.JK`);
+        });
+    }
 
-            if (tickers.length === 0) {
-                updateLoading("Mencoba Jalur Cadangan idx.co.id...", 15);
-                const profileData = await fetchWithTimeout("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000", 5000);
-                if (profileData && (profileData.Profiles || profileData.profiles)) {
-                    let list = profileData.Profiles || profileData.profiles;
-                    list.forEach(p => {
-                        let code = p.Code || p.KodeEmiten;
-                        if (code && code.length === 4) tickers.push(`${code}.JK`);
-                    });
-                }
-            }
-
-            if (tickers.length === 0) return null;
-            return Array.from(new Set(tickers));
+    // 1B: Try ListedCompany Profiles idx.co.id (jika Summary gagal)
+    if (tickers.length === 0) {
+        updateLoading("Mencoba jalur cadangan idx.co.id (Company Profiles)...", 15);
+        const profileData = await fetchWithTimeout("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000", 5000);
+        if (profileData && (profileData.Profiles || profileData.profiles)) {
+            let list = profileData.Profiles || profileData.profiles;
+            list.forEach(p => {
+                let code = p.Code || p.KodeEmiten;
+                if (code && code.length === 4) tickers.push(`${code}.JK`);
+            });
         }
+    }
+
+    // =========================================================================
+    // TAHAP 2: FALLBACK YAHOO FINANCE API (JIKA IDX.CO.ID GAGAL)
+    // =========================================================================
+    if (tickers.length === 0) {
+        updateLoading("IDX gagal/timeout. Beralih mencari emiten via Yahoo Finance API...", 20);
+        const yfSearchUrl = "https://query1.finance.yahoo.com/v1/finance/search?q=.JK&quotesCount=100&newsCount=0";
+        const yfData = await fetchWithTimeout(yfSearchUrl, 5000);
+
+        if (yfData && yfData.quotes) {
+            yfData.quotes.forEach(q => {
+                if (q.symbol && q.symbol.endsWith(".JK")) {
+                    tickers.push(q.symbol);
+                }
+            });
+        }
+    }
+
+    // =========================================================================
+    // TAHAP 3: JIKA IDX DAN YAHOO FINANCE DUA-DUANYA GAGAL
+    // =========================================================================
+    if (tickers.length === 0) {
+        return null; // Mengembalikan null untuk memicu Peringatan Gagal (Warning) di UI
+    }
+
+    return Array.from(new Set(tickers));
+}
 
         // FIX #15: Mengambil pasangan SPOT USDT aktif dari exchangeInfo Binance
         async function fetchDynamicCryptoTickers() {
