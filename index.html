@@ -67,7 +67,7 @@
         <div class="m3-card rounded-3xl p-5 flex flex-col gap-4 shadow-lg">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-bold uppercase tracking-wider text-mdPrimary font-mono">Control Center</span>
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-mdSurfaceHigh text-slate-300">Mobile Optimized Engine</span>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-mdSurfaceHigh text-slate-300">CF Proxy Active</span>
             </div>
 
             <div class="grid grid-cols-2 p-1.5 bg-mdSurfaceHigh rounded-2xl border border-mdOutline/20 gap-1">
@@ -190,7 +190,8 @@
                 metadataCache: 24 * 60 * 60 * 1000,
                 benchmarkCache: 5 * 60 * 1000
             },
-            cfWorkerProxy: ''
+            // URL Cloudflare Worker Pribadi Anda yang Aktif
+            cfWorkerProxy: 'https://quant-proxy-zfc.siuplug.workers.dev'
         };
 
         const Security = {
@@ -363,14 +364,13 @@
         };
 
         // ==========================================
-        // 4. DATA PROVIDER (DUAL-SOURCE FALLBACK: YFINANCE & IDX.CO.ID)
+        // 4. DATA PROVIDER (DUAL-SOURCE FALLBACK: YFINANCE & IDX)
         // ==========================================
         const DataProvider = {
             async fetchDynamicIDXTickers() {
                 UIController.updateLoading("Mencari daftar emiten via Yahoo Finance...", 10);
                 let tickers = [];
 
-                // --- LANGKAH 1: COBA UTAMA VIA YFINANCE SEARCH ---
                 try {
                     const searchUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=IDX&quotesCount=50&newsCount=0`;
                     const res = await NetworkModule.fetchWithTimeout(searchUrl, CONFIG.TIMEOUTS.apiTimeoutMs);
@@ -395,17 +395,16 @@
                         }
                     }
                 } catch (e) {
-                    console.warn("[Yahoo Search Warning] Jalur Yahoo Finance gagal, beralih ke fallback idx.co.id...");
+                    console.warn("[Yahoo Search Warning] Beralih ke fallback idx.co.id...");
                 }
 
-                // Jika Yahoo Finance berhasil mendapatkan emiten, kembalikan hasilnya
                 let uniqueTickers = Array.from(new Set(tickers));
                 if (uniqueTickers.length >= 5) {
                     return uniqueTickers;
                 }
 
-                // --- LANGKAH 2: FALLBACK OTOMATIS KE API RESMI IDX.CO.ID ---
-                UIController.updateLoading("Yahoo Finance tidak merespons, beralih ke API idx.co.id...", 20);
+                // Fallback ke API Resmi IDX.co.id
+                UIController.updateLoading("Menggunakan jalur cadangan API idx.co.id...", 20);
                 let idxTickers = [];
 
                 try {
@@ -437,7 +436,6 @@
                     return uniqueTickers;
                 }
 
-                // Jika kedua sumber benar-benar gagal total
                 throw new Error("BOTH_YFINANCE_AND_IDX_FAILED");
             },
 
