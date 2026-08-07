@@ -390,7 +390,6 @@
                 }
             },
 
-            // BINANCE MULTI-ENDPOINT DIRECT FETCH & CRYPTOCOMPARE FALLBACK
             async fetchBinanceOHLCV(symbol) {
                 const cleanSym = (symbol || 'BTCUSDT').toUpperCase().replace('/', '').replace('-', '').trim();
                 const finalSym = cleanSym.includes('USDT') ? cleanSym : cleanSym + 'USDT';
@@ -402,7 +401,6 @@
                     `https://api3.binance.com/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`
                 ];
 
-                // 1. Direct Browser Fetch
                 for (const url of endpoints) {
                     try {
                         const controller = new AbortController();
@@ -427,7 +425,6 @@
                     } catch (e) {}
                 }
 
-                // 2. Fallback CryptoCompare API (CORS Free & Anti-Block)
                 try {
                     const coin = finalSym.replace('USDT', '');
                     const ccUrl = `https://min-api.cryptocompare.com/data/v2/histoDay?fsym=${coin}&tsym=USDT&limit=${CONFIG.LIMITS.maxHistoricalCandles}`;
@@ -763,8 +760,11 @@
                     }
                 }
 
+                // SECURE STRIP SUFIKS .JK UNTUK TAMPILAN BERSIH
+                const cleanDisplayTicker = ticker.replace(/\.JK$/i, '');
+
                 return {
-                    ticker: Security.escapeHTML(ticker.replace('.JK', '').replace('USDT', '')),
+                    ticker: Security.escapeHTML(cleanDisplayTicker),
                     rawTicker: Security.escapeHTML(ticker),
                     price: tf.price,
                     tf,
@@ -826,7 +826,7 @@
                 }
 
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-                const prompt = `Anda adalah Senior Quant Analyst. Jelaskan analisis terstruktur (2 paragraf) untuk ${nodeData.rawTicker}:
+                const prompt = `Anda adalah Senior Quant Analyst. Jelaskan analisis terstruktur (2 paragraf) untuk ${nodeData.ticker}:
                 - Harga Live: ${nodeData.price} | Keputusan: ${nodeData.rec} | Quant Confidence Score: ${nodeData.quantScore}/100
                 - Telemetry Vector: Fase Market=${nodeData.tf.fase}, Excess Return Alpha=${nodeData.tf.benchmarkActive ? (nodeData.tf.relRetScore*100).toFixed(2) + '%' : 'Disabled'}, CMF Flow=${nodeData.tf.cmf20.toFixed(2)}, RVOL=${nodeData.tf.rvol.toFixed(2)}x, VWAP Dist=${(nodeData.tf.vwapDistortion*100).toFixed(2)}%
                 - Execution Boundaries: Support Zone=${nodeData.tf.support}, Target Exit=${nodeData.tf.resistance}, Stop Loss ATR=${nodeData.tf.stopLoss} (RRR 1:${nodeData.tf.rrr.toFixed(2)})`;
@@ -887,7 +887,7 @@
                                 <div class="flex items-center gap-2.5">
                                     <span class="w-6 h-6 rounded-full text-[11px] flex items-center justify-center ${rankBadge}">#${globalRank}</span>
                                     <div>
-                                        <h3 class="font-extrabold text-base text-white font-mono tracking-tight">${item.rawTicker}</h3>
+                                        <h3 class="font-extrabold text-base text-white font-mono tracking-tight">${item.ticker}</h3>
                                         <span class="text-[11px] text-slate-400 font-medium">${item.categoryKey}</span>
                                     </div>
                                 </div>
@@ -986,7 +986,7 @@
                     document.getElementById('dashboardView').innerHTML = `
                         <div class="m3-card rounded-3xl p-5 border border-mdDanger/50 text-mdDanger font-mono text-xs flex flex-col gap-2">
                             <b class="text-sm">⚠️ DATA TIME OUT / ERROR</b>
-                            <span>Gagal mengambil riwayat harga untuk ticker <b>${ticker}</b>.</span>
+                            <span>Gagal mengambil riwayat harga untuk ticker <b>${ticker.replace(/\.JK$/i, '')}</b>.</span>
                         </div>`;
                     return;
                 }
@@ -1000,14 +1000,14 @@
                         <span>⚠️ Benchmark (${benchTicker}) Unavailable — Relative Strength Alpha dinonaktifkan sementara.</span>
                     </div>` : '';
 
-                // HEADER TAMPILKAN TICKER LENGKAP SEBAGAI JUDUL UTAMA
+                // HANYA MENAMPILKAN TICKER BERSIH TANPA .JK
                 document.getElementById('dashboardView').innerHTML = `
                     ${benchWarningHtml}
                     <div class="m3-card rounded-3xl p-6 border border-mdOutline/30 flex flex-col gap-4 shadow-xl">
                         <div class="flex justify-between items-center border-b border-mdOutline/20 pb-3">
                             <div>
                                 <span class="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">${isCrypto ? 'Analisis Asset Kripto' : 'Analisis Emiten Saham'}</span>
-                                <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight mt-0.5">${res.rawTicker} <span class="text-xs font-normal text-slate-400 font-sans">(${currency}${res.price.toLocaleString()})</span></h2>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight mt-0.5">${res.ticker} <span class="text-xs font-normal text-slate-400 font-sans">(${currency}${res.price.toLocaleString()})</span></h2>
                             </div>
                             <span class="text-xs font-extrabold bg-mdPrimary/10 text-mdPrimary border border-mdPrimary/30 px-3 py-1.5 rounded-full font-mono">SCORE: ${res.quantScore}/100</span>
                         </div>
