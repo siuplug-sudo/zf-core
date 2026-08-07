@@ -363,16 +363,18 @@
         };
 
         // ==========================================
-        // 4. DATA PROVIDER (DINAMIS MURNI VIA YFINANCE SEARCH & DISCOVERY)
+        // 4. DATA PROVIDER (DUAL-SOURCE FALLBACK: YFINANCE & IDX.CO.ID)
         // ==========================================
         const DataProvider = {
             async fetchDynamicIDXTickers() {
-                UIController.updateLoading("Menemukan emiten aktif IDX secara dinamis...", 10);
+                UIController.updateLoading("Mencari daftar emiten via Yahoo Finance...", 10);
+                let tickers = [];
+
+                // --- LANGKAH 1: COBA UTAMA VIA YFINANCE SEARCH ---
                 try {
-                    const searchUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=IDX&quotesCount=45&newsCount=0`;
+                    const searchUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=IDX&quotesCount=50&newsCount=0`;
                     const res = await NetworkModule.fetchWithTimeout(searchUrl, CONFIG.TIMEOUTS.apiTimeoutMs);
                     
-                    let tickers = [];
                     if (res && res.quotes && Array.isArray(res.quotes)) {
                         res.quotes.forEach(q => {
                             if (q.symbol && q.symbol.endsWith('.JK') && q.symbol.length === 8) {
@@ -381,7 +383,7 @@
                         });
                     }
 
-                    if (tickers.length < 10) {
+                    if (tickers.length < 5) {
                         const alphaQuery = `https://query1.finance.yahoo.com/v1/finance/search?q=.JK&quotesCount=50&newsCount=0`;
                         const resAlpha = await NetworkModule.fetchWithTimeout(alphaQuery, CONFIG.TIMEOUTS.apiTimeoutMs);
                         if (resAlpha && resAlpha.quotes) {
@@ -392,15 +394,51 @@
                             });
                         }
                     }
-
-                    const uniqueTickers = Array.from(new Set(tickers));
-                    if (uniqueTickers.length > 0) return uniqueTickers;
-
-                    throw new Error("DYNAMIC_IDX_DISCOVERY_EMPTY");
                 } catch (e) {
-                    console.warn("[IDX Discovery Warning] Menggunakan fallback pencarian direktori chart.");
-                    return null;
+                    console.warn("[Yahoo Search Warning] Jalur Yahoo Finance gagal, beralih ke fallback idx.co.id...");
                 }
+
+                // Jika Yahoo Finance berhasil mendapatkan emiten, kembalikan hasilnya
+                let uniqueTickers = Array.from(new Set(tickers));
+                if (uniqueTickers.length >= 5) {
+                    return uniqueTickers;
+                }
+
+                // --- LANGKAH 2: FALLBACK OTOMATIS KE API RESMI IDX.CO.ID ---
+                UIController.updateLoading("Yahoo Finance tidak merespons, beralih ke API idx.co.id...", 20);
+                let idxTickers = [];
+
+                try {
+                    const summaryData = await NetworkModule.fetchWithTimeout("https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=1000", CONFIG.TIMEOUTS.apiTimeoutMs);
+                    if (summaryData && summaryData.data) {
+                        summaryData.data.forEach(item => {
+                            let code = item.StockCode || item.Code;
+                            if (code && code.length === 4) idxTickers.push(`${code}.JK`);
+                        });
+                    }
+                } catch(e) {}
+
+                if (idxTickers.length === 0) {
+                    try {
+                        UIController.updateLoading("Mengambil jalur profil emiten idx.co.id...", 25);
+                        const profileData = await NetworkModule.fetchWithTimeout("https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles?emitenType=s&start=0&length=1000", CONFIG.TIMEOUTS.apiTimeoutMs);
+                        if (profileData && (profileData.Profiles || profileData.profiles)) {
+                            let list = profileData.Profiles || profileData.profiles;
+                            list.forEach(p => {
+                                let code = p.Code || p.KodeEmiten;
+                                if (code && code.length === 4) idxTickers.push(`${code}.JK`);
+                            });
+                        }
+                    } catch(e) {}
+                }
+
+                uniqueTickers = Array.from(new Set(idxTickers));
+                if (uniqueTickers.length > 0) {
+                    return uniqueTickers;
+                }
+
+                // Jika kedua sumber benar-benar gagal total
+                throw new Error("BOTH_YFINANCE_AND_IDX_FAILED");
             },
 
             async fetchDynamicCryptoTickers() {
@@ -483,7 +521,6 @@
 
                     return df;
                 } catch (err) {
-                    console.warn(`[Yahoo Data Error] Ticker: ${symbol} - ${err.message}`);
                     return null;
                 }
             },
