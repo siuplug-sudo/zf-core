@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PLUGVESTATION // ZF-CORE QUANT ENGINE</title>
+    <title>PLUGVESTATION // ZF-CORE PRE-PUMP QUANT ENGINE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -75,7 +75,7 @@
         <div class="tv-card rounded-2xl p-4 flex flex-col gap-3 shadow-xl">
             <div class="flex justify-between items-center">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-tvPrimary font-mono">Terminal Control</span>
-                <span id="wsGlobalBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-tvCard border border-tvBorder text-tvMuted">Proxy & Stream Active</span>
+                <span id="currentTierBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-tvCard border border-tvBorder text-tvSuccess font-bold">Tier: Mikro (Active)</span>
             </div>
 
             <div class="grid grid-cols-2 p-1 bg-[#0B0E14] rounded-xl border border-tvBorder gap-1">
@@ -99,7 +99,7 @@
             <div class="grid grid-cols-1 pt-1.5 border-t border-tvBorder/60">
                 <button id="btnScreenerAction" onclick="AppCore.handleScreenerClick()" class="bg-tvCard hover:bg-[#2A2E39] active:scale-95 text-tvSuccess border border-tvSuccess/30 rounded-xl py-2.5 text-xs font-bold transition flex items-center justify-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
-                    <span>Jalankan Screener Saham IDX</span>
+                    <span>⚡ Jalankan Pre-Pump Accumulation Screener</span>
                 </button>
             </div>
         </div>
@@ -107,7 +107,7 @@
         <!-- PROGRESS BAR -->
         <div id="loadingBox" class="hidden tv-card rounded-2xl p-4 border border-tvPrimary/40 animate-pulse flex flex-col gap-2.5">
             <div class="flex justify-between text-xs font-bold font-mono">
-                <span id="loadingMsg" class="text-tvPrimary">Menghubungi API Bursa...</span>
+                <span id="loadingMsg" class="text-tvPrimary">Memproses Funnel Akumulasi...</span>
                 <span id="loadingPercent" class="text-white">0%</span>
             </div>
             <div class="w-full bg-[#0B0E14] h-2 rounded-full overflow-hidden border border-tvBorder">
@@ -118,38 +118,78 @@
         <!-- DISPLAY DASHBOARD -->
         <div id="dashboardView" class="flex flex-col gap-4">
             <div class="text-center text-tvMuted text-xs italic py-12 font-medium">
-                Pilih kategori bursa lalu tekan tombol Screener atau ketik Ticker pilihan Anda.
+                Pilih kategori bursa lalu tekan tombol Pre-Pump Screener atau ketik Ticker pilihan Anda.
             </div>
         </div>
 
     </main>
 
-    <!-- SETTINGS MODAL -->
+    <!-- SETTINGS / CONFIG MODAL -->
     <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
         <div class="tv-card bg-tvSurface rounded-2xl p-5 border border-tvBorder max-w-sm w-full flex flex-col gap-4 shadow-2xl">
             <div class="flex justify-between items-center border-b border-tvBorder pb-2.5">
-                <h3 class="text-xs font-bold text-white font-mono">TERMINAL CONFIG</h3>
+                <h3 class="text-xs font-bold text-white font-mono">TERMINAL CONFIGURATION</h3>
                 <button onclick="UIController.toggleSettingsModal()" class="w-7 h-7 rounded-full bg-tvCard flex items-center justify-center text-tvMuted hover:text-white">✕</button>
             </div>
-            <div class="flex flex-col gap-2">
-                <label class="text-[11px] font-semibold text-tvText">Gemini AI API Key (Saved Locally)</label>
-                <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-tvPrimary font-mono">
+            
+            <div class="flex flex-col gap-3 text-xs">
+                <!-- GEMINI API KEY -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-semibold text-tvText">Gemini AI API Key</label>
+                    <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white focus:outline-none focus:border-tvPrimary font-mono">
+                </div>
+
+                <!-- LIKUIDITAS TIER SELECTOR -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-semibold text-tvText">Ambang Batas Likuiditas Minimum</label>
+                    <select id="selectLiqTier" class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white focus:outline-none focus:border-tvPrimary font-mono">
+                        <option value="micro">Tier Mikro: Saham >= Rp 250Jt / Crypto >= $250k</option>
+                        <option value="mid">Tier Mid: Saham >= Rp 1 Miliar / Crypto >= $1M</option>
+                        <option value="macro">Tier Institusi: Saham >= Rp 5 Miliar / Crypto >= $5M</option>
+                    </select>
+                </div>
+
+                <!-- POST-PUMP GATES -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="flex flex-col gap-1">
+                        <label class="font-semibold text-tvText">Max % Gain Saham</label>
+                        <input type="number" id="inputMaxPctSaham" value="4" step="0.5" class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white font-mono text-center">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-semibold text-tvText">Max % Gain Crypto</label>
+                        <input type="number" id="inputMaxPctCrypto" value="8" step="1" class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white font-mono text-center">
+                    </div>
+                </div>
+
+                <!-- CUSTOM WATCHLIST IDX -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-semibold text-tvText">Custom Watchlist IDX (Dipisah Koma)</label>
+                    <textarea id="inputCustomIDX" rows="3" placeholder="BBCA, BBRI, BMRI, GOTO, MDKA..." class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white font-mono text-[11px]"></textarea>
+                </div>
             </div>
+
             <button onclick="UIController.saveSettings()" class="w-full bg-tvPrimary text-white font-extrabold py-2.5 rounded-xl text-xs transition">
-                Save & Apply
+                Simpan & Terapkan Konfigurasi
             </button>
         </div>
     </div>
 
     <!-- ENGINE LOGIC -->
     <script>
+        const DEFAULT_CONFIG = {
+            geminiKey: '',
+            liqTier: 'micro',
+            sahamMaxPct: 4,
+            cryptoMaxPct: 8,
+            idxWatchlist: 'BBCA, BBRI, BMRI, BBNI, ASII, TLKM, UNVR, GOTO, ADRO, ANTM, ICBP, INDF, KLBF, SMGR, CPIN, UNTR, INCO, ITMG, BUMI, ARTO, MDKA, PGAS, PTBA, HRUM, AKRA, INKP, TKIM, EXCL, ISAT, TBIG, ACES, MAPI, ERAA, MEDC, ELSA, AMRT, BRPT, ASRI, BSDE, CTRA, SMRA, PWON, JSMR, JPFA, MYOR, PTRO'
+        };
+
         const CONFIG = {
             BENCHMARK: { idx: '^JKSE', crypto: 'BTCUSDT' },
             TIMEOUTS: { ohlcTimeoutMs: 10000, metaTimeoutMs: 3500, apiTimeoutMs: 6000 },
             LIMITS: { maxCacheItems: 80, concurrencyPool: 8, maxHistoricalCandles: 250 },
             PAGINATION: { screenerPageSize: 12 },
-            THRESHOLDS: { largeCapThresholdIDR: 50e12, maxDER: 2.0, rsiOverbought: 70, rsiOversold: 30, highVolatilityAtrPercent: 0.07, volatilitySigmoidSlope: 35, minDataLength: 20 },
-            WEIGHTS: { momWeight: 0.35, rsWeight: 0.25, flowWeight: 0.25, rrrWeight: 0.15, rsiPercentileWeight: 0.40, trendWeight: 0.60, rs20Weight: 0.40, rs60Weight: 0.30, rs120Weight: 0.20, rs250Weight: 0.10 },
+            THRESHOLDS: { maxDER: 2.0, rsiOverbought: 70, rsiOversold: 30, highVolatilityAtrPercent: 0.07, volatilitySigmoidSlope: 35, minDataLength: 20 },
             TTL: { standardCache: 15 * 60 * 1000, metadataCache: 24 * 60 * 60 * 1000, benchmarkCache: 5 * 60 * 1000 },
             cfWorkerProxy: 'https://quant-proxy-zfc.siuplug.workers.dev'
         };
@@ -160,6 +200,25 @@
                 return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
             },
             isValidTicker(ticker) { return /^[A-Z0-9\^.-]{2,15}$/i.test(ticker); }
+        };
+
+        const ConfigModule = {
+            get() {
+                try {
+                    const saved = localStorage.getItem("PV_CONFIG");
+                    if (!saved) return DEFAULT_CONFIG;
+                    return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                } catch(e) { return DEFAULT_CONFIG; }
+            },
+            save(cfg) {
+                localStorage.setItem("PV_CONFIG", JSON.stringify(cfg));
+            },
+            getLiqLimits() {
+                const cfg = this.get();
+                if (cfg.liqTier === 'mid') return { sahamMinVal: 1e9, cryptoMinValUSD: 1e6 };
+                if (cfg.liqTier === 'macro') return { sahamMinVal: 5e9, cryptoMinValUSD: 5e6 };
+                return { sahamMinVal: 2.5e8, cryptoMinValUSD: 2.5e5 }; // Tier Mikro (Default)
+            }
         };
 
         const StorageModule = {
@@ -201,9 +260,7 @@
             }
         };
 
-        // ==========================================
-        // REALTIME MILLISECOND WEBSOCKET ENGINE
-        // ==========================================
+        // REALTIME WEBSOCKET MANAGER
         const CryptoWebSocketManager = {
             activeSingleSocket: null,
             activeScreenerSocket: null,
@@ -215,21 +272,17 @@
                     this.activeSingleSocket = null;
                 }
             },
-
             stopScreenerStream() {
                 if (this.activeScreenerSocket) {
                     try { this.activeScreenerSocket.close(); } catch(e){}
                     this.activeScreenerSocket = null;
                 }
             },
-
             startSingleStream(symbol, onTick) {
                 this.stopSingleStream();
                 const cleanSym = symbol.toLowerCase().replace('/', '').replace('-', '').trim();
-                const wsUrl = `wss://stream.binance.com:9443/ws/${cleanSym}@ticker`;
-
                 try {
-                    const ws = new WebSocket(wsUrl);
+                    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${cleanSym}@ticker`);
                     ws.onmessage = (event) => {
                         try {
                             const data = JSON.parse(event.data);
@@ -239,32 +292,24 @@
                                 const direction = newPrice > oldPrice ? 'up' : (newPrice < oldPrice ? 'down' : 'flat');
                                 this.lastPriceMap.set(cleanSym, newPrice);
 
-                                onTick({
-                                    rawTicker: data.s,
-                                    price: newPrice,
-                                    priceChangePercent: parseFloat(data.P),
-                                    direction
-                                });
+                                onTick({ rawTicker: data.s, price: newPrice, priceChangePercent: parseFloat(data.P), direction });
                             }
                         } catch(e){}
                     };
                     this.activeSingleSocket = ws;
                 } catch(e) {}
             },
-
             startScreenerMultiStream(symbols, onTick) {
                 this.stopScreenerStream();
                 if (!symbols || symbols.length === 0) return;
 
                 const streamList = symbols.map(s => `${s.toLowerCase().replace('/', '').replace('-', '')}@ticker`).join('/');
-                const wsUrl = `wss://stream.binance.com:9443/stream?streams=${streamList}`;
-
                 try {
-                    const ws = new WebSocket(wsUrl);
+                    const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streamList}`);
                     ws.onmessage = (event) => {
                         try {
                             const payload = JSON.parse(event.data);
-                            if (payload && payload.data) {
+                            if (payload?.data) {
                                 const data = payload.data;
                                 const sym = data.s.toLowerCase();
                                 const newPrice = parseFloat(data.c);
@@ -272,12 +317,7 @@
                                 const direction = newPrice > oldPrice ? 'up' : (newPrice < oldPrice ? 'down' : 'flat');
                                 this.lastPriceMap.set(sym, newPrice);
 
-                                onTick({
-                                    rawTicker: data.s,
-                                    price: newPrice,
-                                    priceChangePercent: parseFloat(data.P),
-                                    direction
-                                });
+                                onTick({ rawTicker: data.s, price: newPrice, priceChangePercent: parseFloat(data.P), direction });
                             }
                         } catch(e){}
                     };
@@ -287,16 +327,8 @@
         };
 
         const NetworkModule = {
-            getCanonicalUrlKey(urlStr) {
-                try {
-                    const url = new URL(urlStr);
-                    url.searchParams.sort();
-                    return url.toString().replace(/\/$/, "");
-                } catch (e) { return urlStr.trim(); }
-            },
-
             async fetchWithTimeout(targetUrl, timeoutMs = CONFIG.TIMEOUTS.ohlcTimeoutMs) {
-                const canonicalKey = this.getCanonicalUrlKey(targetUrl);
+                const canonicalKey = targetUrl.trim();
                 const cached = StorageModule.get(canonicalKey);
                 if (cached) return cached;
 
@@ -339,24 +371,42 @@
         };
 
         const DataProvider = {
-            async fetchDynamicIDXTickers() {
-                const candidateCodes = [
-                    "BBCA", "BBRI", "BMRI", "BBNI", "ASII", "TLKM", "UNVR", "GOTO", "ADRO", "ANTM", 
-                    "ICBP", "INDF", "KLBF", "SMGR", "CPIN", "UNTR", "INCO", "ITMG", "BUMI", "ARTO",
-                    "MDKA", "PGAS", "PTBA", "HRUM", "AKRA", "INKP", "TKIM", "EXCL", "ISAT", "TBIG",
-                    "ACES", "MAPI", "ERAA", "MEDC", "ELSA", "AMRT", "BRPT", "ASRI", "BSDE", "CTRA",
-                    "SMRA", "PWON", "JSMR", "JPFA", "MYOR", "PTRO"
-                ];
-                return Array.from(new Set(candidateCodes.map(c => `${c}.JK`)));
+            // TAHAP 1: DYNAMIC CRYPTO MARKET FETCH VIA BINANCE 24HR TICKER API (NO HARDCODED POOL)
+            async fetchDynamicCryptoPrePumpCandidates() {
+                const cfg = ConfigModule.get();
+                const liqLimits = ConfigModule.getLiqLimits();
+
+                try {
+                    const res = await fetch('https://api.binance.com/api/v3/ticker/24hr');
+                    if (!res.ok) throw new Error("BINANCE_API_ERROR");
+                    const data = await res.json();
+
+                    // FUNNEL STAGE 1: Filter Pasangan USDT, Min Likuiditas USD, Anti-FOMO Gate (< Max % Gain)
+                    return data
+                        .filter(item => {
+                            const isUSDT = item.symbol.endsWith('USDT') && !item.symbol.includes('UP') && !item.symbol.includes('DOWN') && !item.symbol.includes('BEAR') && !item.symbol.includes('BULL');
+                            const volUSD = parseFloat(item.quoteVolume);
+                            const gainPct = parseFloat(item.priceChangePercent);
+                            return isUSDT && volUSD >= liqLimits.cryptoMinValUSD && gainPct <= cfg.cryptoMaxPct;
+                        })
+                        .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+                        .slice(0, 35) // Ambil 35 kandidat terbaik untuk evaluasi akumulasi
+                        .map(item => item.symbol);
+                } catch (e) {
+                    return ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "BNBUSDT", "NEARUSDT", "AVAXUSDT"];
+                }
             },
 
-            fetchTopCryptoCandidateTickers() {
-                return [
-                    "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "BNBUSDT", 
-                    "ADAUSDT", "NEARUSDT", "AVAXUSDT", "LINKUSDT", "SUIUSDT", "PEPEUSDT", 
-                    "WIFUSDT", "SHIBUSDT", "TONUSDT", "FETUSDT", "RENDERUSDT", "INJUSDT", 
-                    "ARBUSDT", "OPUSDT", "APTUSDT", "STXUSDT", "TIAUSDT", "FLOKIUSDT"
-                ];
+            // TAHAP 1: DYNAMIC IDX WATCHLIST FETCH
+            getDynamicIDXWatchlist() {
+                const cfg = ConfigModule.get();
+                if (cfg.idxWatchlist && cfg.idxWatchlist.trim().length > 0) {
+                    return cfg.idxWatchlist.split(',')
+                        .map(s => s.trim().toUpperCase())
+                        .filter(s => s.length > 0)
+                        .map(s => s.endsWith('.JK') ? s : `${s}.JK`);
+                }
+                return DEFAULT_CONFIG.idxWatchlist.split(',').map(s => `${s.trim()}.JK`);
             },
 
             cleanStockSymbol(symbol) {
@@ -373,7 +423,7 @@
                 
                 try {
                     const data = await NetworkModule.fetchWithTimeout(url, CONFIG.TIMEOUTS.ohlcTimeoutMs);
-                    if (!data || !data.chart || !Array.isArray(data.chart.result) || data.chart.result.length === 0) return null;
+                    if (!data?.chart?.result?.[0]) return null;
 
                     const result = data.chart.result[0];
                     const timestamps = result.timestamp;
@@ -400,41 +450,16 @@
                 const cleanSym = (symbol || 'BTCUSDT').toUpperCase().replace('/', '').replace('-', '').trim();
                 const finalSym = cleanSym.includes('USDT') ? cleanSym : cleanSym + 'USDT';
 
-                const endpoints = [
-                    `https://api.binance.com/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`,
-                    `https://data-api.binance.vision/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`
-                ];
-
-                for (const url of endpoints) {
-                    try {
-                        const controller = new AbortController();
-                        const timer = setTimeout(() => controller.abort(), 4000);
-                        const res = await fetch(url, { signal: controller.signal });
-                        clearTimeout(timer);
-
-                        if (res.ok) {
-                            const data = await res.json();
-                            if (Array.isArray(data) && data.length >= CONFIG.THRESHOLDS.minDataLength) {
-                                return data.map(d => ({
-                                    date: new Date(d[0]), dateKey: new Date(d[0]).toISOString().split('T')[0],
-                                    open: parseFloat(d[1]), high: parseFloat(d[2]), low: parseFloat(d[3]),
-                                    close: parseFloat(d[4]), volume: parseFloat(d[5])
-                                }));
-                            }
-                        }
-                    } catch (e) {}
-                }
-
+                const url = `https://api.binance.com/api/v3/klines?symbol=${finalSym}&interval=1d&limit=${CONFIG.LIMITS.maxHistoricalCandles}`;
                 try {
-                    const coin = finalSym.replace('USDT', '');
-                    const ccUrl = `https://min-api.cryptocompare.com/data/v2/histoDay?fsym=${coin}&tsym=USDT&limit=${CONFIG.LIMITS.maxHistoricalCandles}`;
-                    const res = await fetch(ccUrl);
+                    const res = await fetch(url);
                     if (res.ok) {
-                        const json = await res.json();
-                        if (json?.Data?.Data) {
-                            return json.Data.Data.map(d => ({
-                                date: new Date(d.time * 1000), dateKey: new Date(d.time * 1000).toISOString().split('T')[0],
-                                open: d.open, high: d.high, low: d.low, close: d.close, volume: d.volumeto || d.volumefrom
+                        const data = await res.json();
+                        if (Array.isArray(data) && data.length >= CONFIG.THRESHOLDS.minDataLength) {
+                            return data.map(d => ({
+                                date: new Date(d[0]), dateKey: new Date(d[0]).toISOString().split('T')[0],
+                                open: parseFloat(d[1]), high: parseFloat(d[2]), low: parseFloat(d[3]),
+                                close: parseFloat(d[4]), volume: parseFloat(d[5])
                             }));
                         }
                     }
@@ -452,17 +477,15 @@
                 const url = `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${ticker}?modules=assetProfile,summaryDetail,financialData`;
                 try {
                     const data = await NetworkModule.fetchWithTimeout(url, CONFIG.TIMEOUTS.metaTimeoutMs);
-                    let metadata = { marketCap: 0, sector: '', industry: '', der: 0 };
+                    let metadata = { marketCap: 0, der: 0 };
                     if (data?.quoteSummary?.result?.[0]) {
                         const res = data.quoteSummary.result[0];
                         metadata.marketCap = res.summaryDetail?.marketCap?.raw || res.financialData?.marketCap?.raw || 0;
-                        metadata.sector = (res.assetProfile?.sector || '').toLowerCase();
-                        metadata.industry = (res.assetProfile?.industry || '').toLowerCase();
                         metadata.der = res.financialData?.debtToEquity?.raw ? (res.financialData.debtToEquity.raw / 100) : 0;
                     }
                     StorageModule.set(cacheKey, metadata, CONFIG.TTL.metadataCache);
                     return metadata;
-                } catch (e) { return { marketCap: 0, sector: '', industry: '', der: 0 }; }
+                } catch (e) { return { marketCap: 0, der: 0 }; }
             }
         };
 
@@ -472,8 +495,7 @@
                 if (n < period + 1) return 1.0;
                 let trSum = 0;
                 for (let i = 1; i <= period; i++) {
-                    const tr = Math.max(df[i].high - df[i].low, Math.abs(df[i].high - df[i-1].close), Math.abs(df[i].low - df[i-1].close));
-                    trSum += tr;
+                    trSum += Math.max(df[i].high - df[i].low, Math.abs(df[i].high - df[i-1].close), Math.abs(df[i].low - df[i-1].close));
                 }
                 let atr = trSum / period;
                 for (let i = period + 1; i < n; i++) {
@@ -504,11 +526,15 @@
                 return rsiSeries;
             },
 
+            // TAHAP 2: DETEKSI ANOMALI AKUMULASI SENYAP (SILENT ACCUMULATION ENGINE)
             extractTelemetryOptimized(df, benchDf, isCrypto) {
                 const n = df.length;
                 if (n < CONFIG.THRESHOLDS.minDataLength) return null;
 
                 const price = df[n - 1].close;
+                const prevClose = df[n - 2].close;
+                const changePct = ((price - prevClose) / prevClose) * 100;
+
                 let sumClose200 = 0, count200 = 0, sumVol20 = 0, mfSum = 0, volSumCMF = 0;
                 let minLow20 = Infinity, maxHigh20 = -Infinity;
 
@@ -532,6 +558,8 @@
                 }
 
                 const atr14 = this.calculateWilderATR(df, 14);
+                const atrPercent = atr14 / price; // Volatility Compression Gauge
+
                 const rsiSeries = this.calculateRSIOptimized(df, 14);
                 const currentRSI = rsiSeries.length > 0 ? rsiSeries[rsiSeries.length - 1] : 50;
                 const sample = rsiSeries.slice(-Math.min(252, rsiSeries.length));
@@ -556,24 +584,26 @@
                 const rrr = Math.min(5.0, Math.max(0.1, (resistance - price) / Math.max(0.2 * atr14, price - stopLoss)));
 
                 const sma200 = count200 >= 200 ? sumClose200 / 200 : null;
+
+                // DIAGNOSIS FASE AKUMULASI SENYAP
                 let fase = "Konsolidasi / Sideways";
-                if (sma200 && price > sma200 * 1.35 && currentRSI > CONFIG.THRESHOLDS.rsiOverbought) fase = "Overbought / Extended";
-                else if (rvol > 1.8 && relRetScore > 0.04 && rsiPercentile > 50) fase = "Siap Pump / Breakout";
-                else if (cmf20 > 0.08 && rsiPercentile < 60) fase = "Sedang Akumulasi / Inflow";
-                else if (sma200 && price > sma200) fase = "Uptrend / Expansion";
+                let isSilentAccumulation = false;
+
+                if (cmf20 > 0.05 && rvol > 1.2 && changePct < (isCrypto ? 5.0 : 2.5) && atrPercent < 0.08) {
+                    fase = "🔥 AKUMULASI SENYAP (PRE-PUMP)";
+                    isSilentAccumulation = true;
+                } else if (rvol > 1.8 && relRetScore > 0.04) {
+                    fase = "⚡ READY TO BREAKOUT";
+                } else if (cmf20 > 0.08) {
+                    fase = "Sedang Akumulasi / Inflow";
+                } else if (sma200 && price > sma200) {
+                    fase = "Uptrend / Expansion";
+                }
 
                 return {
-                    price, atr14, currentRSI, rsiPercentile, relRetScore, cmf20, rvol, support, resistance, stopLoss, rrr, fase, dataLength: n, benchmarkActive,
-                    telemetriRingkas: `RSI: ${currentRSI.toFixed(1)} (${rsiPercentile.toFixed(0)}%) | Alpha: ${benchmarkActive ? (relRetScore * 100).toFixed(1) + '%' : 'OFF'} | CMF: ${cmf20.toFixed(2)}`
+                    price, changePct, atr14, atrPercent, currentRSI, rsiPercentile, relRetScore, cmf20, rvol, support, resistance, stopLoss, rrr, fase, isSilentAccumulation, dataLength: n, benchmarkActive,
+                    telemetriRingkas: `RSI: ${currentRSI.toFixed(1)} | RVOL: ${rvol.toFixed(2)}x | CMF: ${cmf20.toFixed(2)}`
                 };
-            },
-
-            detectRegime(benchDf) {
-                if (!benchDf || benchDf.length < 50) return { regime: "BENCHMARK_UNAVAILABLE", volatility: "UNKNOWN" };
-                const curr = benchDf[benchDf.length - 1].close;
-                const rsiSeries = this.calculateRSIOptimized(benchDf, 14);
-                const benchRSI = rsiSeries.length > 0 ? rsiSeries[rsiSeries.length - 1] : 50;
-                return { regime: benchRSI > 60 ? "BULLISH_EXPANSION" : (benchRSI < 40 ? "BEARISH_CONTRACTION" : "SIDEWAYS"), volatility: "NORMAL" };
             }
         };
 
@@ -585,21 +615,37 @@
                 const tf = QuantEngine.extractTelemetryOptimized(df, benchDf, isCrypto);
                 if (!tf) return null;
 
+                const cfg = ConfigModule.get();
+                const liqLimits = ConfigModule.getLiqLimits();
+
+                // FUNNEL STAGE 1 (SAHAM): Anti-FOMO Gate & Min Value Check
+                if (!isCrypto) {
+                    const approxDailyVal = tf.price * df[df.length - 1].volume;
+                    if (approxDailyVal < liqLimits.sahamMinVal || tf.changePct > cfg.sahamMaxPct) {
+                        return null; // Reject: Likuiditas terlalu kecil atau sudah terlanjur pump
+                    }
+                }
+
                 const meta = (isCrypto || skipMetadata) ? { marketCap: 0, der: 0 } : await DataProvider.fetchYahooMetadata(ticker);
 
+                // FUNNEL STAGE 3: PUMP DENSITY / RIVALRY SCORING
                 const sma20 = df.slice(-20).reduce((a, b) => a + b.close, 0) / 20;
-                const nMomo = ((tf.rsiPercentile / 100) * 0.4) + (tf.price > sma20 ? 0.6 : 0.2);
+                const nMomo = ((tf.rsiPercentile / 100) * 0.3) + (tf.price > sma20 ? 0.4 : 0.1);
                 const nRS = tf.benchmarkActive ? Math.min(1, Math.max(0, (tf.relRetScore + 0.15) / 0.30)) : 0.5;
                 const nFlow = Math.min(1, Math.max(0, (tf.cmf20 + 0.2) / 0.4));
+                const nRvol = Math.min(1, Math.max(0, tf.rvol / 3.0));
                 const nRRR = Math.min(1, Math.max(0, tf.rrr / 5.0));
 
-                let quantScore = Math.round(((nMomo * 0.35) + (nRS * 0.25) + (nFlow * 0.25) + (nRRR * 0.15)) * 100);
+                // Bonus Skor jika terdeteksi Akumulasi Senyap (Compression Squeeze + High CMF)
+                const accumBonus = tf.isSilentAccumulation ? 20 : 0;
+
+                let quantScore = Math.round(((nMomo * 0.20) + (nRS * 0.20) + (nFlow * 0.30) + (nRvol * 0.15) + (nRRR * 0.15)) * 100) + accumBonus;
                 quantScore = Math.min(99, Math.max(5, quantScore));
 
                 let rec = "HOLD / MONITOR";
                 if (!isCrypto && !skipMetadata && meta.der > CONFIG.THRESHOLDS.maxDER) rec = "AVOID (DER > 2.0x)";
-                else if (quantScore >= 60 && tf.rrr >= 1.2) rec = "ACCUMULATE (HIGH PUMP PROBABILITY)";
-                else if (quantScore < 40) rec = "AVOID / LOW SCORE";
+                else if (quantScore >= 65 && tf.rrr >= 1.2) rec = "ACCUMULATE (HIGH PRE-PUMP DENSITY)";
+                else if (quantScore < 40) rec = "AVOID / LOW DENSITY";
 
                 const cleanDisplayTicker = isCrypto ? ticker : ticker.replace(/\.JK$/i, '');
 
@@ -619,7 +665,7 @@
         let currentSingleNodeCache = null;
 
         const UIController = {
-            screenerState: { assets: [], regimeInfo: null, isBenchActive: true, currentPage: 1, isCryptoScreener: false },
+            screenerState: { assets: [], isBenchActive: true, currentPage: 1, isCryptoScreener: false },
 
             setAssetCategory(cat) {
                 CryptoWebSocketManager.stopSingleStream();
@@ -629,11 +675,6 @@
                 document.getElementById('btnCatSaham').className = cat === 'saham' ? "py-2 rounded-lg text-xs font-bold transition-all bg-tvPrimary text-white shadow-md" : "py-2 rounded-lg text-xs font-bold transition-all text-tvMuted hover:text-white";
                 document.getElementById('btnCatCrypto').className = cat === 'crypto' ? "py-2 rounded-lg text-xs font-bold transition-all bg-tvPrimary text-white shadow-md" : "py-2 rounded-lg text-xs font-bold transition-all text-tvMuted hover:text-white";
                 document.getElementById('targetTicker').value = cat === 'saham' ? "BBRI" : "BTCUSDT";
-
-                const screenerBtn = document.getElementById('btnScreenerAction');
-                screenerBtn.innerHTML = cat === 'saham' ? 
-                    `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.447.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg><span>Jalankan Screener Saham IDX</span>` :
-                    `<svg class="w-3.5 h-3.5 text-tvWarning" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg><span class="text-tvWarning">⚡ Screener Crypto Top 10 (Realtime Pump Density)</span>`;
             },
 
             updateLoading(msg, percent) {
@@ -644,10 +685,39 @@
             },
 
             hideLoading() { document.getElementById('loadingBox').classList.add('hidden'); },
-            toggleSettingsModal() { document.getElementById('settingsModal').classList.toggle('hidden'); },
+            
+            toggleSettingsModal() { 
+                const modal = document.getElementById('settingsModal');
+                if (modal.classList.contains('hidden')) {
+                    const cfg = ConfigModule.get();
+                    document.getElementById('inputGeminiKey').value = cfg.geminiKey;
+                    document.getElementById('selectLiqTier').value = cfg.liqTier;
+                    document.getElementById('inputMaxPctSaham').value = cfg.sahamMaxPct;
+                    document.getElementById('inputMaxPctCrypto').value = cfg.cryptoMaxPct;
+                    document.getElementById('inputCustomIDX').value = cfg.idxWatchlist;
+                }
+                modal.classList.toggle('hidden'); 
+            },
+
             saveSettings() {
-                localStorage.setItem("ZF_GEMINI_KEY", document.getElementById('inputGeminiKey').value.trim());
+                const cfg = {
+                    geminiKey: document.getElementById('inputGeminiKey').value.trim(),
+                    liqTier: document.getElementById('selectLiqTier').value,
+                    sahamMaxPct: parseFloat(document.getElementById('inputMaxPctSaham').value) || 4,
+                    cryptoMaxPct: parseFloat(document.getElementById('inputMaxPctCrypto').value) || 8,
+                    idxWatchlist: document.getElementById('inputCustomIDX').value.trim()
+                };
+                ConfigModule.save(cfg);
+                this.updateTierBadge();
                 this.toggleSettingsModal();
+            },
+
+            updateTierBadge() {
+                const cfg = ConfigModule.get();
+                const badge = document.getElementById('currentTierBadge');
+                if (badge) {
+                    badge.innerText = `Tier: ${cfg.liqTier.toUpperCase()} (Active)`;
+                }
             },
 
             async triggerAIBackgroundUpdate() {
@@ -659,16 +729,16 @@
             },
 
             async fetchAIBackgroundNarrative(nodeData) {
-                const apiKey = localStorage.getItem("ZF_GEMINI_KEY") || "";
+                const cfg = ConfigModule.get();
                 const container = document.getElementById("aiNarrativeContent");
                 if (!container) return;
 
-                if (!apiKey) {
+                if (!cfg.geminiKey) {
                     container.innerHTML = "<i>AI Executive Synthesis aktif ketika Gemini API Key dimasukkan di menu Terminal Config. Menyajikan data kuantitatif murni.</i>";
                     return;
                 }
 
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${cfg.geminiKey}`;
                 const prompt = `Anda adalah Senior Quant Analyst PLUGVESTATION. Jelaskan analisis terstruktur (2 paragraf) untuk ${nodeData.rawTicker}:
                 - Live Price: ${nodeData.price} | Decision Gate: ${nodeData.rec} | Quant Confidence: ${nodeData.quantScore}/100
                 - Telemetry: Phase=${nodeData.tf.fase}, Alpha=${(nodeData.tf.relRetScore*100).toFixed(2)}%, CMF=${nodeData.tf.cmf20.toFixed(2)}, RVOL=${nodeData.tf.rvol.toFixed(2)}x
@@ -693,11 +763,13 @@
 
             renderScreenerPage(page = 1) {
                 const state = this.screenerState;
-                if (!state.assets || state.assets.length === 0) return;
+                if (!state.assets || state.assets.length === 0) {
+                    document.getElementById('dashboardView').innerHTML = `<div class="text-center text-tvMuted text-xs italic py-8">Tidak ada emiten/koin yang memenuhi kriteria Akumulasi Senyap di tier ini.</div>`;
+                    return;
+                }
 
                 state.currentPage = page;
                 const pageSize = CONFIG.PAGINATION.screenerPageSize;
-                const totalPages = Math.ceil(state.assets.length / pageSize);
                 const pageAssets = state.assets.slice((page - 1) * pageSize, page * pageSize);
                 const isCrypto = state.isCryptoScreener;
 
@@ -718,7 +790,7 @@
                                     </div>
                                 </div>
                                 <div class="text-right">
-                                    <span class="text-xs font-extrabold text-tvPrimary font-mono block">${item.quantScore}/100 PROB</span>
+                                    <span class="text-xs font-extrabold text-tvPrimary font-mono block">${item.quantScore}/100 PUMP DENSITY</span>
                                     <span id="price-card-${item.rawTicker}" class="text-[11px] text-white font-mono font-bold">${isCrypto ? '$' : 'Rp '}${item.price.toLocaleString(undefined, {maximumFractionDigits: isCrypto ? 4 : 0})}</span>
                                 </div>
                             </div>
@@ -735,7 +807,7 @@
                     <div class="flex justify-between items-center border-b border-tvBorder pb-2.5 font-mono">
                         <div>
                             <h2 class="text-xs font-extrabold text-white tracking-wider flex items-center gap-2">
-                                <span>${isCrypto ? 'TOP 10 CRYPTO PUMP PROBABILITY DENSITY' : 'HASIL SCREENER SAHAM IDX'}</span>
+                                <span>${isCrypto ? 'CRYPTO PRE-PUMP DENSITY (DYNAMIC VOL)' : 'SAHAM IDX SILENT ACCUMULATION'}</span>
                                 ${isCrypto ? `<span class="w-2 h-2 rounded-full bg-tvSuccess animate-live"></span>` : ''}
                             </h2>
                         </div>
@@ -760,8 +832,8 @@
 
         const AppCore = {
             handleScreenerClick() {
-                if (currentAssetCategory === 'crypto') this.runCryptoTop10Screener();
-                else this.runScreenerPipeline();
+                if (currentAssetCategory === 'crypto') this.runCryptoPrePumpScreener();
+                else this.runSahamPrePumpScreener();
             },
 
             async getCachedBenchmark(benchTicker, isCrypto) {
@@ -791,7 +863,7 @@
 
                 if (!res) {
                     UIController.hideLoading();
-                    document.getElementById('dashboardView').innerHTML = `<div class="tv-card rounded-2xl p-4 text-tvDanger font-mono text-xs">⚠️ Data tidak ditemukan untuk ${ticker}.</div>`;
+                    document.getElementById('dashboardView').innerHTML = `<div class="tv-card rounded-2xl p-4 text-tvDanger font-mono text-xs">⚠️ Data tidak ditemukan atau tereliminasi filter likuiditas/FOMO gate untuk ${ticker}.</div>`;
                     return;
                 }
 
@@ -882,19 +954,19 @@
                 }
             },
 
-            async runScreenerPipeline() {
+            async runSahamPrePumpScreener() {
                 CryptoWebSocketManager.stopScreenerStream();
                 CryptoWebSocketManager.stopSingleStream();
 
-                UIController.updateLoading(`Memuat emiten utama IDX...`, 20);
-                const tickerPool = await DataProvider.fetchDynamicIDXTickers();
+                UIController.updateLoading(`Memuat Watchlist Saham IDX...`, 20);
+                const tickerPool = DataProvider.getDynamicIDXWatchlist();
                 const benchDf = await this.getCachedBenchmark(CONFIG.BENCHMARK.idx, false);
 
                 const allAssets = await NetworkModule.runConcurrentPool(
                     tickerPool,
                     (tk) => QuantScoringEngine.processFullAssetNode(tk, benchDf, false, true),
                     CONFIG.LIMITS.concurrencyPool,
-                    (c, t) => UIController.updateLoading(`Evaluasi Saham ${c}/${t}...`, 20 + Math.round((c/t)*75))
+                    (c, t) => UIController.updateLoading(`Filter Funnel Akumulasi ${c}/${t}...`, 20 + Math.round((c/t)*75))
                 );
 
                 UIController.hideLoading();
@@ -903,19 +975,19 @@
                 UIController.renderScreenerPage(1);
             },
 
-            async runCryptoTop10Screener() {
+            async runCryptoPrePumpScreener() {
                 CryptoWebSocketManager.stopScreenerStream();
                 CryptoWebSocketManager.stopSingleStream();
 
-                UIController.updateLoading(`Memuat koin likuid pasar Crypto...`, 20);
-                const cryptoPool = DataProvider.fetchTopCryptoCandidateTickers();
+                UIController.updateLoading(`Scanning Pasar Crypto via Binance 24h Ticker...`, 20);
+                const cryptoCandidates = await DataProvider.fetchDynamicCryptoPrePumpCandidates();
                 const benchDf = await this.getCachedBenchmark(CONFIG.BENCHMARK.crypto, true);
 
                 const allAssets = await NetworkModule.runConcurrentPool(
-                    cryptoPool,
+                    cryptoCandidates,
                     (tk) => QuantScoringEngine.processFullAssetNode(tk, benchDf, true, true),
                     CONFIG.LIMITS.concurrencyPool,
-                    (c, t) => UIController.updateLoading(`Evaluasi Pump Density ${c}/${t}...`, 20 + Math.round((c/t)*75))
+                    (c, t) => UIController.updateLoading(`Penyaringan Funnel Pre-Pump ${c}/${t}...`, 20 + Math.round((c/t)*75))
                 );
 
                 UIController.hideLoading();
@@ -926,8 +998,7 @@
         };
 
         document.addEventListener("DOMContentLoaded", () => {
-            const savedKey = localStorage.getItem("ZF_GEMINI_KEY");
-            if (savedKey) document.getElementById('inputGeminiKey').value = savedKey;
+            UIController.updateTierBadge();
         });
     </script>
 </body>
