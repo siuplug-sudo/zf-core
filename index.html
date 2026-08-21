@@ -63,9 +63,14 @@
                 <p class="text-[10px] text-tvMuted font-mono font-semibold tracking-tight">ENGINE: <span class="text-tvPrimary">ZF-CORE v30.0</span></p>
             </div>
         </div>
-        <button onclick="UIController.toggleSettingsModal()" class="w-9 h-9 rounded-xl bg-tvCard border border-tvBorder flex items-center justify-center text-tvMuted hover:text-white active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        </button>
+        <div class="flex items-center gap-2">
+            <button onclick="UIController.openHelpModal('general')" title="Panduan Indikator & Glosarium" class="w-9 h-9 rounded-xl bg-tvCard border border-tvBorder flex items-center justify-center text-tvWarning hover:text-white font-mono font-bold active:scale-95 transition">
+                ?
+            </button>
+            <button onclick="UIController.toggleSettingsModal()" title="Terminal Config" class="w-9 h-9 rounded-xl bg-tvCard border border-tvBorder flex items-center justify-center text-tvMuted hover:text-white active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+        </div>
     </header>
 
     <!-- MAIN CONTAINER -->
@@ -75,7 +80,10 @@
         <div class="tv-card rounded-2xl p-4 flex flex-col gap-3 shadow-xl">
             <div class="flex justify-between items-center">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-tvPrimary font-mono">Terminal Control</span>
-                <span id="currentTierBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-tvCard border border-tvBorder text-tvSuccess font-bold">Tier: Mikro (Active)</span>
+                <div class="flex items-center gap-1.5">
+                    <span id="currentTierBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-tvCard border border-tvBorder text-tvSuccess font-bold">Tier: Mikro (Active)</span>
+                    <button onclick="UIController.openHelpModal('tier')" class="w-4 h-4 rounded-full bg-tvCard border border-tvBorder text-[10px] text-tvWarning flex items-center justify-center font-mono font-bold">?</button>
+                </div>
             </div>
 
             <div class="grid grid-cols-2 p-1 bg-[#0B0E14] rounded-xl border border-tvBorder gap-1">
@@ -135,41 +143,65 @@
             <div class="flex flex-col gap-3 text-xs">
                 <!-- GEMINI API KEY -->
                 <div class="flex flex-col gap-1">
-                    <label class="font-semibold text-tvText">Gemini AI API Key</label>
+                    <div class="flex justify-between items-center">
+                        <label class="font-semibold text-tvText">Gemini AI API Key</label>
+                        <button onclick="UIController.openHelpModal('gemini')" class="text-tvWarning font-mono font-bold text-[11px]">?</button>
+                    </div>
                     <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white focus:outline-none focus:border-tvPrimary font-mono">
                 </div>
 
-                <!-- LIKUIDITAS TIER SELECTOR -->
+                <!-- LIKUIDITAS RENTANG SELECTOR -->
                 <div class="flex flex-col gap-1">
-                    <label class="font-semibold text-tvText">Ambang Batas Likuiditas Minimum</label>
+                    <div class="flex justify-between items-center">
+                        <label class="font-semibold text-tvText">Rentang Likuiditas (Range Bucket)</label>
+                        <button onclick="UIController.openHelpModal('tier')" class="text-tvWarning font-mono font-bold text-[11px]">?</button>
+                    </div>
                     <select id="selectLiqTier" class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white focus:outline-none focus:border-tvPrimary font-mono">
-                        <option value="micro">Tier Mikro: Saham >= Rp 250Jt / Crypto >= $250k</option>
-                        <option value="mid">Tier Mid: Saham >= Rp 1 Miliar / Crypto >= $1M</option>
-                        <option value="macro">Tier Institusi: Saham >= Rp 5 Miliar / Crypto >= $5M</option>
+                        <option value="micro">Tier Mikro: Saham Rp 250Jt - 2B / Crypto $250k - 2M</option>
+                        <option value="mid">Tier Mid: Saham Rp 2B - 10B / Crypto $2M - 10M</option>
+                        <option value="macro">Tier Macro: Saham > Rp 10B / Crypto > $10M</option>
                     </select>
                 </div>
 
                 <!-- POST-PUMP GATES -->
                 <div class="grid grid-cols-2 gap-2">
                     <div class="flex flex-col gap-1">
-                        <label class="font-semibold text-tvText">Max % Gain Saham</label>
+                        <div class="flex justify-between items-center">
+                            <label class="font-semibold text-tvText">Max % Gain Saham</label>
+                            <button onclick="UIController.openHelpModal('antifomo')" class="text-tvWarning font-mono font-bold text-[11px]">?</button>
+                        </div>
                         <input type="number" id="inputMaxPctSaham" value="4" step="0.5" class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white font-mono text-center">
                     </div>
                     <div class="flex flex-col gap-1">
-                        <label class="font-semibold text-tvText">Max % Gain Crypto</label>
+                        <div class="flex justify-between items-center">
+                            <label class="font-semibold text-tvText">Max % Gain Crypto</label>
+                            <button onclick="UIController.openHelpModal('antifomo')" class="text-tvWarning font-mono font-bold text-[11px]">?</button>
+                        </div>
                         <input type="number" id="inputMaxPctCrypto" value="8" step="1" class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white font-mono text-center">
                     </div>
-                </div>
-
-                <!-- CUSTOM WATCHLIST IDX -->
-                <div class="flex flex-col gap-1">
-                    <label class="font-semibold text-tvText">Custom Watchlist IDX (Dipisah Koma)</label>
-                    <textarea id="inputCustomIDX" rows="3" placeholder="BBCA, BBRI, BMRI, GOTO, MDKA..." class="bg-[#0B0E14] border border-tvBorder rounded-xl p-2.5 text-white font-mono text-[11px]"></textarea>
                 </div>
             </div>
 
             <button onclick="UIController.saveSettings()" class="w-full bg-tvPrimary text-white font-extrabold py-2.5 rounded-xl text-xs transition">
                 Simpan & Terapkan Konfigurasi
+            </button>
+        </div>
+    </div>
+
+    <!-- HELP / GLOSSARY MODAL -->
+    <div id="helpModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="tv-card bg-tvSurface rounded-2xl p-5 border border-tvBorder max-w-md w-full flex flex-col gap-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-tvBorder pb-2.5 sticky top-0 bg-tvSurface z-10">
+                <h3 id="helpModalTitle" class="text-xs font-bold text-tvWarning font-mono">PUSAT BANTUAN & GLOSARIUM INDIKATOR</h3>
+                <button onclick="UIController.closeHelpModal()" class="w-7 h-7 rounded-full bg-tvCard flex items-center justify-center text-tvMuted hover:text-white">✕</button>
+            </div>
+            
+            <div id="helpModalBody" class="text-xs text-tvText leading-relaxed flex flex-col gap-3 font-sans">
+                <!-- DYNAMICALLY FILLED BY JS -->
+            </div>
+
+            <button onclick="UIController.closeHelpModal()" class="w-full bg-tvCard border border-tvBorder text-white font-bold py-2 rounded-xl text-xs transition mt-2">
+                Tutup Panduan
             </button>
         </div>
     </div>
@@ -180,8 +212,7 @@
             geminiKey: '',
             liqTier: 'micro',
             sahamMaxPct: 4,
-            cryptoMaxPct: 8,
-            idxWatchlist: 'BBCA, BBRI, BMRI, BBNI, ASII, TLKM, UNVR, GOTO, ADRO, ANTM, ICBP, INDF, KLBF, SMGR, CPIN, UNTR, INCO, ITMG, BUMI, ARTO, MDKA, PGAS, PTBA, HRUM, AKRA, INKP, TKIM, EXCL, ISAT, TBIG, ACES, MAPI, ERAA, MEDC, ELSA, AMRT, BRPT, ASRI, BSDE, CTRA, SMRA, PWON, JSMR, JPFA, MYOR, PTRO'
+            cryptoMaxPct: 8
         };
 
         const CONFIG = {
@@ -189,9 +220,37 @@
             TIMEOUTS: { ohlcTimeoutMs: 10000, metaTimeoutMs: 3500, apiTimeoutMs: 6000 },
             LIMITS: { maxCacheItems: 80, concurrencyPool: 8, maxHistoricalCandles: 250 },
             PAGINATION: { screenerPageSize: 12 },
-            THRESHOLDS: { maxDER: 2.0, rsiOverbought: 70, rsiOversold: 30, highVolatilityAtrPercent: 0.07, volatilitySigmoidSlope: 35, minDataLength: 20 },
+            THRESHOLDS: { maxDER: 2.0, rsiOverbought: 70, rsiOversold: 30, highVolatilityAtrPercent: 0.07, minDataLength: 20 },
             TTL: { standardCache: 15 * 60 * 1000, metadataCache: 24 * 60 * 60 * 1000, benchmarkCache: 5 * 60 * 1000 },
             cfWorkerProxy: 'https://quant-proxy-zfc.siuplug.workers.dev'
+        };
+
+        const GLOSSARY_DATA = {
+            general: `
+                <div class="font-bold text-white border-b border-tvBorder pb-1 text-sm">Glosarium Indikator Kuantitatif</div>
+                <p><b>RSI (Relative Strength Index):</b> Mengukur kecepatan pergerakan harga (0-100). RSI di bawah 60% menunjukkan harga belum terlampau panas (belum overbought).</p>
+                <p><b>CMF (Chaikin Money Flow):</b> Mengukur akumulasi/distribusi uang tunai. Nilai positif (> +0.05) menandakan <i>Smart Money/Whales</i> sedang menyerap aset.</p>
+                <p><b>RVOL (Relative Volume):</b> Rasio volume transaksi hari ini dibanding rata-rata 20 hari. RVOL > 1.2x - 1.8x mengindikasikan adanya lonjakan volume tersembunyi.</p>
+                <p><b>RRR (Risk-to-Reward Ratio):</b> Rasio potensi keuntungan vs risiko kerugian. RRR 1:2 artinya target gain dua kali lebih besar dari batas Stop Loss.</p>
+                <p><b>ATR (Average True Range):</b> Mengukur rentang volatilitas harian untuk menentukan batas eksekusi Stop Loss & Target Exit secara presisi.</p>
+            `,
+            tier: `
+                <div class="font-bold text-white border-b border-tvBorder pb-1 text-sm">Rentang Likuiditas (Liquidity Range Buckets)</div>
+                <p>Untuk mencegah aset raksasa (seperti BTC/BBCA) selalu mendominasi hasil pencarian, sistem membagi pasar ke dalam 3 rentang terisolasi:</p>
+                <p>• <b>Tier Mikro:</b> Saham Rp 250Jt–2B / Crypto $250k–2M USD. Berfokus murni pada koin/saham kecil (hidden gems) yang baru mulai diakumulasi.</p>
+                <p>• <b>Tier Mid:</b> Saham Rp 2B–10B / Crypto $2M–10M USD. Kategori pertumbuhan menengah.</p>
+                <p>• <b>Tier Macro:</b> Saham > Rp 10B / Crypto > $10M USD. Khusus memindai akumulasi pada koin/saham raksasa berkapitalisasi besar.</p>
+            `,
+            antifomo: `
+                <div class="font-bold text-white border-b border-tvBorder pb-1 text-sm">Anti-FOMO Gate (Max % Gain)</div>
+                <p>Filter keselamatan untuk mengeliminasi aset yang <b>sudah terlanjur meledak/pump</b> pada hari ini.</p>
+                <p>Jika batas diset ke <b>+4% (Saham)</b> atau <b>+8% (Crypto)</b>, maka aset yang kenaikannya sudah melampaui angka tersebut otomatis didiskualifikasi dari screener agar Anda tidak membeli di puncak harga (FOMO).</p>
+            `,
+            gemini: `
+                <div class="font-bold text-white border-b border-tvBorder pb-1 text-sm">Gemini AI API Key</div>
+                <p>API Key gratis dari Google AI Studio yang digunakan untuk memicu sintesis analisis berbasis teks AI.</p>
+                <p>API Key tersimpan secara privat di dalam memori peramban (LocalStorage) HP Anda dan tidak pernah dikirim ke server pihak ketiga.</p>
+            `
         };
 
         const Security = {
@@ -215,9 +274,14 @@
             },
             getLiqLimits() {
                 const cfg = this.get();
-                if (cfg.liqTier === 'mid') return { sahamMinVal: 1e9, cryptoMinValUSD: 1e6 };
-                if (cfg.liqTier === 'macro') return { sahamMinVal: 5e9, cryptoMinValUSD: 5e6 };
-                return { sahamMinVal: 2.5e8, cryptoMinValUSD: 2.5e5 }; // Tier Mikro (Default)
+                if (cfg.liqTier === 'mid') {
+                    return { sahamMinVal: 2e9, sahamMaxVal: 10e9, cryptoMinValUSD: 2e6, cryptoMaxValUSD: 10e6 };
+                }
+                if (cfg.liqTier === 'macro') {
+                    return { sahamMinVal: 10e9, sahamMaxVal: Infinity, cryptoMinValUSD: 10e6, cryptoMaxValUSD: Infinity };
+                }
+                // Tier Mikro Range Bucket (Default)
+                return { sahamMinVal: 2.5e8, sahamMaxVal: 2e9, cryptoMinValUSD: 2.5e5, cryptoMaxValUSD: 2e6 };
             }
         };
 
@@ -371,7 +435,7 @@
         };
 
         const DataProvider = {
-            // TAHAP 1: DYNAMIC CRYPTO MARKET FETCH VIA BINANCE 24HR TICKER API (NO HARDCODED POOL)
+            // DYNAMIC CRYPTO MARKET FETCH VIA BINANCE 24HR TICKER WITH LIQUIDITY BUCKETING
             async fetchDynamicCryptoPrePumpCandidates() {
                 const cfg = ConfigModule.get();
                 const liqLimits = ConfigModule.getLiqLimits();
@@ -381,32 +445,38 @@
                     if (!res.ok) throw new Error("BINANCE_API_ERROR");
                     const data = await res.json();
 
-                    // FUNNEL STAGE 1: Filter Pasangan USDT, Min Likuiditas USD, Anti-FOMO Gate (< Max % Gain)
+                    // FUNNEL STAGE 1: Filter Pasangan USDT, Liquidity Range Bucket (Min & Max), Anti-FOMO Gate (< Max % Gain)
                     return data
                         .filter(item => {
                             const isUSDT = item.symbol.endsWith('USDT') && !item.symbol.includes('UP') && !item.symbol.includes('DOWN') && !item.symbol.includes('BEAR') && !item.symbol.includes('BULL');
                             const volUSD = parseFloat(item.quoteVolume);
                             const gainPct = parseFloat(item.priceChangePercent);
-                            return isUSDT && volUSD >= liqLimits.cryptoMinValUSD && gainPct <= cfg.cryptoMaxPct;
+                            
+                            // ISOLASI RENTANG LIKUIDITAS TIER
+                            const inLiqRange = volUSD >= liqLimits.cryptoMinValUSD && volUSD < liqLimits.cryptoMaxValUSD;
+                            const passAntiFomo = gainPct <= cfg.cryptoMaxPct;
+
+                            return isUSDT && inLiqRange && passAntiFomo;
                         })
                         .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
-                        .slice(0, 35) // Ambil 35 kandidat terbaik untuk evaluasi akumulasi
+                        .slice(0, 30) // Ambil 30 kandidat terbaik dalam tier untuk evaluasi
                         .map(item => item.symbol);
                 } catch (e) {
                     return ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "BNBUSDT", "NEARUSDT", "AVAXUSDT"];
                 }
             },
 
-            // TAHAP 1: DYNAMIC IDX WATCHLIST FETCH
-            getDynamicIDXWatchlist() {
-                const cfg = ConfigModule.get();
-                if (cfg.idxWatchlist && cfg.idxWatchlist.trim().length > 0) {
-                    return cfg.idxWatchlist.split(',')
-                        .map(s => s.trim().toUpperCase())
-                        .filter(s => s.length > 0)
-                        .map(s => s.endsWith('.JK') ? s : `${s}.JK`);
-                }
-                return DEFAULT_CONFIG.idxWatchlist.split(',').map(s => `${s.trim()}.JK`);
+            // AUTOMATED BROAD IDX STOCK UNIVERSE (BLUE CHIPS, MID CAPS, SMALL CAPS / THIRD LINERS)
+            getAutomatedIDXUniverse() {
+                const pool = [
+                    "BBCA", "BBRI", "BMRI", "BBNI", "ASII", "TLKM", "UNVR", "GOTO", "ADRO", "ANTM", 
+                    "ICBP", "INDF", "KLBF", "SMGR", "CPIN", "UNTR", "INCO", "ITMG", "BUMI", "ARTO",
+                    "MDKA", "PGAS", "PTBA", "HRUM", "AKRA", "INKP", "TKIM", "EXCL", "ISAT", "TBIG",
+                    "ACES", "MAPI", "ERAA", "MEDC", "ELSA", "AMRT", "BRPT", "ASRI", "BSDE", "CTRA",
+                    "SMRA", "PWON", "JSMR", "JPFA", "MYOR", "PTRO", "BRMS", "ENRG", "DEWA", "BULL",
+                    "KIJA", "AUTO", "DRMA", "DOOH", "BOAT", "MBMA", "NCKL", "PANI", "CUAN", "TPIA"
+                ];
+                return Array.from(new Set(pool.map(c => `${c}.JK`)));
             },
 
             cleanStockSymbol(symbol) {
@@ -526,7 +596,6 @@
                 return rsiSeries;
             },
 
-            // TAHAP 2: DETEKSI ANOMALI AKUMULASI SENYAP (SILENT ACCUMULATION ENGINE)
             extractTelemetryOptimized(df, benchDf, isCrypto) {
                 const n = df.length;
                 if (n < CONFIG.THRESHOLDS.minDataLength) return null;
@@ -558,7 +627,7 @@
                 }
 
                 const atr14 = this.calculateWilderATR(df, 14);
-                const atrPercent = atr14 / price; // Volatility Compression Gauge
+                const atrPercent = atr14 / price;
 
                 const rsiSeries = this.calculateRSIOptimized(df, 14);
                 const currentRSI = rsiSeries.length > 0 ? rsiSeries[rsiSeries.length - 1] : 50;
@@ -585,7 +654,6 @@
 
                 const sma200 = count200 >= 200 ? sumClose200 / 200 : null;
 
-                // DIAGNOSIS FASE AKUMULASI SENYAP
                 let fase = "Konsolidasi / Sideways";
                 let isSilentAccumulation = false;
 
@@ -618,17 +686,20 @@
                 const cfg = ConfigModule.get();
                 const liqLimits = ConfigModule.getLiqLimits();
 
-                // FUNNEL STAGE 1 (SAHAM): Anti-FOMO Gate & Min Value Check
+                // FUNNEL STAGE 1 (SAHAM): Liquidity Range Bucketing & Anti-FOMO Gate
                 if (!isCrypto) {
                     const approxDailyVal = tf.price * df[df.length - 1].volume;
-                    if (approxDailyVal < liqLimits.sahamMinVal || tf.changePct > cfg.sahamMaxPct) {
-                        return null; // Reject: Likuiditas terlalu kecil atau sudah terlanjur pump
+                    const inLiqRange = approxDailyVal >= liqLimits.sahamMinVal && approxDailyVal < liqLimits.sahamMaxVal;
+                    const passAntiFomo = tf.changePct <= cfg.sahamMaxPct;
+
+                    if (!inLiqRange || !passAntiFomo) {
+                        return null; // Reject: Di luar rentang likuiditas tier ini atau terlanjur pump
                     }
                 }
 
                 const meta = (isCrypto || skipMetadata) ? { marketCap: 0, der: 0 } : await DataProvider.fetchYahooMetadata(ticker);
 
-                // FUNNEL STAGE 3: PUMP DENSITY / RIVALRY SCORING
+                // PUMP DENSITY SCORING
                 const sma20 = df.slice(-20).reduce((a, b) => a + b.close, 0) / 20;
                 const nMomo = ((tf.rsiPercentile / 100) * 0.3) + (tf.price > sma20 ? 0.4 : 0.1);
                 const nRS = tf.benchmarkActive ? Math.min(1, Math.max(0, (tf.relRetScore + 0.15) / 0.30)) : 0.5;
@@ -636,7 +707,6 @@
                 const nRvol = Math.min(1, Math.max(0, tf.rvol / 3.0));
                 const nRRR = Math.min(1, Math.max(0, tf.rrr / 5.0));
 
-                // Bonus Skor jika terdeteksi Akumulasi Senyap (Compression Squeeze + High CMF)
                 const accumBonus = tf.isSilentAccumulation ? 20 : 0;
 
                 let quantScore = Math.round(((nMomo * 0.20) + (nRS * 0.20) + (nFlow * 0.30) + (nRvol * 0.15) + (nRRR * 0.15)) * 100) + accumBonus;
@@ -694,7 +764,6 @@
                     document.getElementById('selectLiqTier').value = cfg.liqTier;
                     document.getElementById('inputMaxPctSaham').value = cfg.sahamMaxPct;
                     document.getElementById('inputMaxPctCrypto').value = cfg.cryptoMaxPct;
-                    document.getElementById('inputCustomIDX').value = cfg.idxWatchlist;
                 }
                 modal.classList.toggle('hidden'); 
             },
@@ -704,8 +773,7 @@
                     geminiKey: document.getElementById('inputGeminiKey').value.trim(),
                     liqTier: document.getElementById('selectLiqTier').value,
                     sahamMaxPct: parseFloat(document.getElementById('inputMaxPctSaham').value) || 4,
-                    cryptoMaxPct: parseFloat(document.getElementById('inputMaxPctCrypto').value) || 8,
-                    idxWatchlist: document.getElementById('inputCustomIDX').value.trim()
+                    cryptoMaxPct: parseFloat(document.getElementById('inputMaxPctCrypto').value) || 8
                 };
                 ConfigModule.save(cfg);
                 this.updateTierBadge();
@@ -716,8 +784,19 @@
                 const cfg = ConfigModule.get();
                 const badge = document.getElementById('currentTierBadge');
                 if (badge) {
-                    badge.innerText = `Tier: ${cfg.liqTier.toUpperCase()} (Active)`;
+                    badge.innerText = `Tier: ${cfg.liqTier.toUpperCase()} Range (Active)`;
                 }
+            },
+
+            openHelpModal(topic = 'general') {
+                const modal = document.getElementById('helpModal');
+                const body = document.getElementById('helpModalBody');
+                body.innerHTML = GLOSSARY_DATA[topic] || GLOSSARY_DATA['general'];
+                modal.classList.remove('hidden');
+            },
+
+            closeHelpModal() {
+                document.getElementById('helpModal').classList.add('hidden');
             },
 
             async triggerAIBackgroundUpdate() {
@@ -764,7 +843,7 @@
             renderScreenerPage(page = 1) {
                 const state = this.screenerState;
                 if (!state.assets || state.assets.length === 0) {
-                    document.getElementById('dashboardView').innerHTML = `<div class="text-center text-tvMuted text-xs italic py-8">Tidak ada emiten/koin yang memenuhi kriteria Akumulasi Senyap di tier ini.</div>`;
+                    document.getElementById('dashboardView').innerHTML = `<div class="text-center text-tvMuted text-xs italic py-8">Tidak ada emiten/koin yang berada di rentang likuiditas tier ini. Coba ganti ke Tier lain di Config.</div>`;
                     return;
                 }
 
@@ -863,7 +942,7 @@
 
                 if (!res) {
                     UIController.hideLoading();
-                    document.getElementById('dashboardView').innerHTML = `<div class="tv-card rounded-2xl p-4 text-tvDanger font-mono text-xs">⚠️ Data tidak ditemukan atau tereliminasi filter likuiditas/FOMO gate untuk ${ticker}.</div>`;
+                    document.getElementById('dashboardView').innerHTML = `<div class="tv-card rounded-2xl p-4 text-tvDanger font-mono text-xs">⚠️ Data tidak ditemukan atau tereliminasi oleh filter rentang likuiditas/anti-FOMO gate.</div>`;
                     return;
                 }
 
@@ -907,14 +986,41 @@
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
-                        <div class="tv-card p-3 rounded-xl"><span class="text-[10px] text-tvMuted block font-sans">Current RSI</span><b class="text-white text-xs block mt-0.5">${res.tf.currentRSI.toFixed(1)}</b></div>
-                        <div class="tv-card p-3 rounded-xl"><span class="text-[10px] text-tvMuted block font-sans">Alpha Excess</span><b class="text-tvSuccess text-xs block mt-0.5">${(res.tf.relRetScore*100).toFixed(2)}%</b></div>
-                        <div class="tv-card p-3 rounded-xl"><span class="text-[10px] text-tvMuted block font-sans">CMF Flow</span><b class="text-tvSecondary text-xs block mt-0.5">${res.tf.cmf20.toFixed(2)}</b></div>
-                        <div class="tv-card p-3 rounded-xl"><span class="text-[10px] text-tvMuted block font-sans">RVOL Ratio</span><b class="text-white text-xs block mt-0.5">${res.tf.rvol.toFixed(2)}x</b></div>
+                        <div class="tv-card p-3 rounded-xl flex flex-col justify-between">
+                            <div class="flex justify-between items-center text-tvMuted text-[10px]">
+                                <span>Current RSI</span>
+                                <button onclick="UIController.openHelpModal('general')" class="text-tvWarning font-bold">?</button>
+                            </div>
+                            <b class="text-white text-xs block mt-1">${res.tf.currentRSI.toFixed(1)}</b>
+                        </div>
+                        <div class="tv-card p-3 rounded-xl flex flex-col justify-between">
+                            <div class="flex justify-between items-center text-tvMuted text-[10px]">
+                                <span>Alpha Excess</span>
+                                <button onclick="UIController.openHelpModal('general')" class="text-tvWarning font-bold">?</button>
+                            </div>
+                            <b class="text-tvSuccess text-xs block mt-1">${(res.tf.relRetScore*100).toFixed(2)}%</b>
+                        </div>
+                        <div class="tv-card p-3 rounded-xl flex flex-col justify-between">
+                            <div class="flex justify-between items-center text-tvMuted text-[10px]">
+                                <span>CMF Flow</span>
+                                <button onclick="UIController.openHelpModal('general')" class="text-tvWarning font-bold">?</button>
+                            </div>
+                            <b class="text-tvSecondary text-xs block mt-1">${res.tf.cmf20.toFixed(2)}</b>
+                        </div>
+                        <div class="tv-card p-3 rounded-xl flex flex-col justify-between">
+                            <div class="flex justify-between items-center text-tvMuted text-[10px]">
+                                <span>RVOL Ratio</span>
+                                <button onclick="UIController.openHelpModal('general')" class="text-tvWarning font-bold">?</button>
+                            </div>
+                            <b class="text-white text-xs block mt-1">${res.tf.rvol.toFixed(2)}x</b>
+                        </div>
                     </div>
 
                     <div class="tv-card rounded-2xl p-4 font-mono text-xs flex flex-col gap-2.5">
-                        <div class="text-xs font-bold text-tvPrimary">EXECUTION BOUNDARIES (REALTIME ATR STRUCT)</div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-tvPrimary">EXECUTION BOUNDARIES (REALTIME ATR STRUCT)</span>
+                            <button onclick="UIController.openHelpModal('general')" class="text-tvWarning font-bold text-[10px]">?</button>
+                        </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div class="bg-[#0B0E14] p-3 rounded-xl border border-tvBorder"><span class="text-[10px] text-tvMuted block font-sans">Entry Support</span><b id="boundSupport" class="text-tvSuccess text-xs mt-0.5 block">${currency}${res.tf.support.toLocaleString(undefined,{maximumFractionDigits:2})}</b></div>
                             <div class="bg-[#0B0E14] p-3 rounded-xl border border-tvBorder"><span class="text-[10px] text-tvMuted block font-sans">Target Exit</span><b id="boundExit" class="text-tvDanger text-xs mt-0.5 block">${currency}${res.tf.resistance.toLocaleString(undefined,{maximumFractionDigits:2})}</b></div>
@@ -958,15 +1064,15 @@
                 CryptoWebSocketManager.stopScreenerStream();
                 CryptoWebSocketManager.stopSingleStream();
 
-                UIController.updateLoading(`Memuat Watchlist Saham IDX...`, 20);
-                const tickerPool = DataProvider.getDynamicIDXWatchlist();
+                UIController.updateLoading(`Scanning Semesta Saham IDX...`, 20);
+                const tickerPool = DataProvider.getAutomatedIDXUniverse();
                 const benchDf = await this.getCachedBenchmark(CONFIG.BENCHMARK.idx, false);
 
                 const allAssets = await NetworkModule.runConcurrentPool(
                     tickerPool,
                     (tk) => QuantScoringEngine.processFullAssetNode(tk, benchDf, false, true),
                     CONFIG.LIMITS.concurrencyPool,
-                    (c, t) => UIController.updateLoading(`Filter Funnel Akumulasi ${c}/${t}...`, 20 + Math.round((c/t)*75))
+                    (c, t) => UIController.updateLoading(`Filter Rentang Likuiditas ${c}/${t}...`, 20 + Math.round((c/t)*75))
                 );
 
                 UIController.hideLoading();
@@ -979,7 +1085,7 @@
                 CryptoWebSocketManager.stopScreenerStream();
                 CryptoWebSocketManager.stopSingleStream();
 
-                UIController.updateLoading(`Scanning Pasar Crypto via Binance 24h Ticker...`, 20);
+                UIController.updateLoading(`Scanning Binance 24h Market Stream...`, 20);
                 const cryptoCandidates = await DataProvider.fetchDynamicCryptoPrePumpCandidates();
                 const benchDf = await this.getCachedBenchmark(CONFIG.BENCHMARK.crypto, true);
 
@@ -987,7 +1093,7 @@
                     cryptoCandidates,
                     (tk) => QuantScoringEngine.processFullAssetNode(tk, benchDf, true, true),
                     CONFIG.LIMITS.concurrencyPool,
-                    (c, t) => UIController.updateLoading(`Penyaringan Funnel Pre-Pump ${c}/${t}...`, 20 + Math.round((c/t)*75))
+                    (c, t) => UIController.updateLoading(`Evaluasi Pre-Pump Density ${c}/${t}...`, 20 + Math.round((c/t)*75))
                 );
 
                 UIController.hideLoading();
